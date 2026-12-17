@@ -190,10 +190,7 @@ your LAN. A client that can reach the published port arrives from the same
 gateway address, is therefore &quot;a trusted proxy&quot;, and its own <code>X-Forwarded-For</code>
 is believed.</p>
 </div>
-</aside>
-
-
-<p>The fix is a shorter path, not a wider trust list:</p>
+</aside><p>The fix is a shorter path, not a wider trust list:</p>
 <ol>
 <li>Put the proxy and the Panel on a <strong>shared Docker network</strong>.</li>
 <li>Proxy to the <strong>container name and internal port</strong>, <code>http://kraken-panel:8080</code>,
@@ -238,10 +235,7 @@ address out of a <em>limit</em>; <code>KRAKEN_TRUSTED_PROXIES</code> decides who
 header-forging to everyone on your LAN, as above. The first one gives away
 nothing but a rate limit that was refusing everybody anyway.</p>
 </div>
-</aside>
-
-
-<p><strong>Audit rows keep the chain.</strong> When the resolved address is private or
+</aside><p><strong>Audit rows keep the chain.</strong> When the resolved address is private or
 exempted, the row also stores the raw <code>X-Forwarded-For</code> exactly as received, and
 the audit log shows it on the source column as <code>· fwd</code> with the chain on hover.
 Behind Cloudflare → a proxy → a published port, the visitor&#39;s true address is in
@@ -296,10 +290,7 @@ raw mTLS that no proxy will pass through, and binding it to loopback takes every
 tunnel node in the fleet offline at once. Give it its own DNS name or address
 and point Agents at it with <code>--tunnel-addr</code>.</p>
 </div>
-</aside>
-
-
-<h3 id="authenticated-origin-pulls">Authenticated Origin Pulls <a class="hlink" href="#authenticated-origin-pulls" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</aside><h3 id="authenticated-origin-pulls">Authenticated Origin Pulls <a class="hlink" href="#authenticated-origin-pulls" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <p>This is what turns &quot;only Cloudflare may reach my origin&quot; from a hope into a
 refusal. The origin rejects any TLS connection that does not present a client
 certificate signed by Cloudflare&#39;s Origin Pull CA.</p>
@@ -322,10 +313,7 @@ neither: requests come back as <strong>400 &quot;The SSL certificate error&quot;
 <p>Seeing that 400 means an Origin Certificate is sitting where the Origin Pull CA
 belongs. Replace the file, reload the proxy, and it clears.</p>
 </div>
-</aside>
-
-
-<p><code>ssl_verify_depth 2</code> is insurance, not a requirement: today Cloudflare&#39;s client
+</aside><p><code>ssl_verify_depth 2</code> is insurance, not a requirement: today Cloudflare&#39;s client
 certificate is issued directly by that CA, so the default depth verifies it. The
 extra hop only matters if Cloudflare ever inserts an intermediate.</p>
 <h2 id="checking-your-work">Checking your work <a class="hlink" href="#checking-your-work" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
@@ -346,10 +334,7 @@ logging</a>.</li>
 <figure class="shot">
 <a href="/wiki/assets/shots/audit-client-addresses.webp"><img src="/wiki/assets/shots/audit-client-addresses.webp" alt="the audit log once the Panel trusts its proxy: three sign-in attempts, each carrying the client's own address in the source column rather than the proxy's" width="1440" height="700" loading="lazy" decoding="async" /></a>
 <figcaption>the audit log once the Panel trusts its proxy: three sign-in attempts, each carrying the client's own address in the source column rather than the proxy's</figcaption>
-</figure>
-
-
-<h2 id="while-you-are-here">While you are here <a class="hlink" href="#while-you-are-here" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</figure><h2 id="while-you-are-here">While you are here <a class="hlink" href="#while-you-are-here" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <p>An internet-reachable Panel wants three more things settled:</p>
 <ul>
 <li><strong><code>KRAKEN_CSP</code></strong> left at <code>enforce</code>. Run <code>report-only</code> for a day after putting

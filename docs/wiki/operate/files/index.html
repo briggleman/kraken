@@ -133,10 +133,7 @@ keep working while a node is <code>partial</code>.</p>
 <figure class="shot">
 <a href="/wiki/assets/shots/files.webp"><img src="/wiki/assets/shots/files.webp" alt="the Files tab: breadcrumb, a directory listing with sizes and modified times, and the download and delete actions on the hovered row" width="1920" height="1080" loading="lazy" decoding="async" /></a>
 <figcaption>the Files tab: breadcrumb, a directory listing with sizes and modified times, and the download and delete actions on the hovered row</figcaption>
-</figure>
-
-
-<p>Breadcrumb navigation, one row per entry with its size and modified time, and
+</figure><p>Breadcrumb navigation, one row per entry with its size and modified time, and
 two per-row actions:</p>
 <ul>
 <li><strong>download</strong> on every row. A file downloads as itself; a directory downloads
@@ -217,10 +214,7 @@ read it there. What they get is nothing: by then the token has been redeemed
 deployment the URL can also be captured in transit, where &quot;the session Bearer is
 equally exposed there, and is the far better prize.&quot;</p>
 </div>
-</aside>
-
-
-<h2 id="sftp">SFTP <a class="hlink" href="#sftp" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</aside><h2 id="sftp">SFTP <a class="hlink" href="#sftp" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <p>Every server gets its own SFTP account on the node that runs it. The Agent
 serves it directly on <code>:2022</code> by default, which is <code>KRAKEN_SFTP_ADDR</code>.</p>
 <ul>
@@ -242,10 +236,7 @@ exists. Copy it then.</li>
 <figure class="shot">
 <a href="/wiki/assets/shots/sftp.webp"><img src="/wiki/assets/shots/sftp.webp" alt="the SFTP card after a password rotation: host, port, the per-server username and the one-time password, shown exactly once" width="1920" height="1080" loading="lazy" decoding="async" /></a>
 <figcaption>the SFTP card after a password rotation: host, port, the per-server username and the one-time password, shown exactly once</figcaption>
-</figure>
-
-
-<p>Reading credentials needs <code>server.files.read</code>; resetting the password, setting
+</figure><p>Reading credentials needs <code>server.files.read</code>; resetting the password, setting
 keys and disabling access all need <code>server.config</code>.</p>
 <aside class="callout is-warning">
 <span class="callout-k">warning</span>
@@ -254,10 +245,7 @@ auth as well as key auth. Keep it on your LAN or behind a VPN. SECURITY.md&#39;s
 standing note is to &quot;expose the SFTP port (<code>:2022</code>) only to trusted networks /
 behind a firewall&quot;.</p>
 </div>
-</aside>
-
-
-<h3 id="tunnel-nodes">Tunnel nodes <a class="hlink" href="#tunnel-nodes" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</aside><h3 id="tunnel-nodes">Tunnel nodes <a class="hlink" href="#tunnel-nodes" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <p>A tunnel-mode node has no inbound ports at all, so the Panel fronts its SFTP
 instead. Each tunnel node gets a Panel-side port of its own, allocated upward
 from <code>KRAKEN_SFTP_PROXY_BASE_PORT</code> (default <code>2222</code>) and persisted on the node

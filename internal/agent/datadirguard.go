@@ -7,8 +7,9 @@ import (
 	"path"
 	"strings"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/network"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
+	"github.com/moby/moby/client"
 	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
 )
 
@@ -28,19 +29,19 @@ import (
 // running or not, tracked or not — and either clears it or refuses the pass.
 
 // containerOps is the slice of the Docker client the install guard, the stop
-// confirmation and the container-name helpers use. *client.Client satisfies it;
+// confirmation and the container-name helpers use. the dockerClient adapter satisfies it;
 // tests satisfy it with a fake, which is what makes these paths testable
 // without a daemon.
 type containerOps interface {
-	ContainerList(ctx context.Context, options container.ListOptions) ([]container.Summary, error)
+	ContainerList(ctx context.Context, options client.ContainerListOptions) ([]container.Summary, error)
 	containerRemovalAPI // ContainerInspect, ContainerRemove
-	ContainerStop(ctx context.Context, containerID string, options container.StopOptions) error
+	ContainerStop(ctx context.Context, containerID string, options client.ContainerStopOptions) error
 	ContainerWait(ctx context.Context, containerID string, condition container.WaitCondition) (<-chan container.WaitResponse, <-chan error)
 	ContainerKill(ctx context.Context, containerID, signal string) error
 	// The one-shot install container (runInstallContainer, streamLogs).
 	ContainerCreate(ctx context.Context, config *container.Config, hostConfig *container.HostConfig, networkingConfig *network.NetworkingConfig, platform *ocispec.Platform, containerName string) (container.CreateResponse, error)
-	ContainerStart(ctx context.Context, containerID string, options container.StartOptions) error
-	ContainerLogs(ctx context.Context, containerID string, options container.LogsOptions) (io.ReadCloser, error)
+	ContainerStart(ctx context.Context, containerID string, options client.ContainerStartOptions) error
+	ContainerLogs(ctx context.Context, containerID string, options client.ContainerLogsOptions) (io.ReadCloser, error)
 }
 
 // dataDirHolder is a container that has a server's data dir bound, whatever its
@@ -48,7 +49,7 @@ type containerOps interface {
 type dataDirHolder struct {
 	ID    string
 	Name  string
-	State string
+	State container.ContainerState
 }
 
 // String names the container the way an operator can find it: `docker ps`
@@ -253,7 +254,7 @@ func planDataDirHolders(holders []dataDirHolder, installName string) dataDirPlan
 func dataDirRefusal(refuse []dataDirHolder) string {
 	names := make([]string, 0, len(refuse))
 	for _, h := range refuse {
-		names = append(names, h.String()+" is "+h.State)
+		names = append(names, h.String()+" is "+string(h.State))
 	}
 	return "refused to run the install pass: container " + strings.Join(names, ", container ") +
 		" with this server's data dir mounted, and SteamCMD writing under a live container corrupts the install tree." +
@@ -272,7 +273,7 @@ func dataDirRemovalNote(h dataDirHolder, serverID, installName string) string {
 	if h.Name == installName {
 		return "[kraken] removed the previous install container " + h.String() + " before this pass"
 	}
-	note := "[kraken] removed " + h.State + " container " + h.String() + " that still had this server's data dir mounted"
+	note := "[kraken] removed " + string(h.State) + " container " + h.String() + " that still had this server's data dir mounted"
 	if h.Name == containerName(serverID) {
 		note += " — start recreates it after this pass"
 	}
@@ -287,7 +288,7 @@ func dataDirRemovalNote(h dataDirHolder, serverID, installName string) string {
 // The refusal is checked before anything is removed, so a refused pass leaves
 // the node exactly as it found it.
 func clearDataDir(ctx context.Context, c containerOps, serverID, bindSource, installName string, fold bool, selfID string, note func(string)) error {
-	list, err := c.ContainerList(ctx, container.ListOptions{All: true})
+	list, err := c.ContainerList(ctx, client.ContainerListOptions{All: true})
 	if err != nil {
 		return fmt.Errorf("list containers to check nothing holds the data dir: %w", err)
 	}

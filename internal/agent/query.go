@@ -10,8 +10,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/pkg/stdcopy"
+	"github.com/moby/moby/api/pkg/stdcopy"
+	"github.com/moby/moby/client"
 
 	"github.com/briggleman/kraken/internal/shared/agentpb"
 )
@@ -175,14 +175,14 @@ func (d *DockerRuntime) palworldPlayers(ctx context.Context, serverID string, po
 
 // execCapture runs cmd inside the server's container and returns its stdout.
 func (d *DockerRuntime) execCapture(ctx context.Context, serverID string, cmd []string) ([]byte, error) {
-	ex, err := d.cli.ContainerExecCreate(ctx, containerName(serverID), container.ExecOptions{
+	ex, err := d.cli.ContainerExecCreate(ctx, containerName(serverID), client.ExecCreateOptions{
 		Cmd:          cmd,
 		AttachStdout: true,
 	})
 	if err != nil {
 		return nil, err
 	}
-	att, err := d.cli.ContainerExecAttach(ctx, ex.ID, container.ExecAttachOptions{})
+	att, err := d.cli.ContainerExecAttach(ctx, ex, client.ExecAttachOptions{})
 	if err != nil {
 		return nil, err
 	}

@@ -11,9 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/image"
-	"github.com/docker/docker/api/types/network"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/image"
+	"github.com/moby/moby/api/types/network"
+	"github.com/moby/moby/client"
 	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
 	"google.golang.org/grpc/codes"
 	grpcstatus "google.golang.org/grpc/status"
@@ -46,7 +47,7 @@ func (a *appInfoOps) ContainerCreate(ctx context.Context, cfg *container.Config,
 	return a.fakeOps.ContainerCreate(ctx, cfg, host, n, p, name)
 }
 
-func (a *appInfoOps) ContainerRemove(ctx context.Context, id string, opts container.RemoveOptions) error {
+func (a *appInfoOps) ContainerRemove(ctx context.Context, id string, opts client.ContainerRemoveOptions) error {
 	a.mu.Lock()
 	a.events = append(a.events, "remove "+id)
 	a.forced = append(a.forced, opts.Force)
@@ -54,7 +55,7 @@ func (a *appInfoOps) ContainerRemove(ctx context.Context, id string, opts contai
 	return a.fakeOps.ContainerRemove(ctx, id, opts)
 }
 
-func (a *appInfoOps) ContainerLogs(ctx context.Context, id string, opts container.LogsOptions) (io.ReadCloser, error) {
+func (a *appInfoOps) ContainerLogs(ctx context.Context, id string, opts client.ContainerLogsOptions) (io.ReadCloser, error) {
 	if a.entered != nil {
 		a.entered <- struct{}{}
 	}
@@ -493,8 +494,8 @@ func TestAppBuilds_ClearsLeftoverButNotStranger(t *testing.T) {
 
 	d, ops := newAppInfoRuntime(t, session)
 	ops.names = map[string]container.InspectResponse{appInfoContainerName: {
-		ContainerJSONBase: &container.ContainerJSONBase{ID: exitedID, Name: "/" + appInfoContainerName, State: &container.State{Status: container.StateExited}},
-		Config:            &container.Config{Labels: map[string]string{labelManaged: "true", labelRole: appInfoRole}},
+		ID: exitedID, Name: "/" + appInfoContainerName, State: &container.State{Status: container.StateExited},
+		Config: &container.Config{Labels: map[string]string{labelManaged: "true", labelRole: appInfoRole}},
 	}}
 	if _, err := d.AppBuilds(deadlineCtx(t, time.Minute), &agentpb.GetAppBuildsRequest{Image: testRef, Apps: queries("2394010")}); err != nil {
 		t.Fatal(err)

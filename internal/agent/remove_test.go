@@ -13,7 +13,8 @@ import (
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/client"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -37,12 +38,12 @@ func (f *fakeContainers) ContainerInspect(_ context.Context, ref string) (contai
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if id, ok := f.byName[ref]; ok {
-		return container.InspectResponse{ContainerJSONBase: &container.ContainerJSONBase{ID: id, Name: "/" + ref}}, nil
+		return container.InspectResponse{ID: id, Name: "/" + ref}, nil
 	}
 	return container.InspectResponse{}, fmt.Errorf("no such container: %s: %w", ref, cerrdefs.ErrNotFound)
 }
 
-func (f *fakeContainers) ContainerRemove(_ context.Context, id string, _ container.RemoveOptions) error {
+func (f *fakeContainers) ContainerRemove(_ context.Context, id string, _ client.ContainerRemoveOptions) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.removeErr != nil {
@@ -244,7 +245,7 @@ func TestRemoveAgainstDockerLeavesNothingToAdopt(t *testing.T) {
 	if err != nil {
 		t.Fatalf("create install container: %v", err)
 	}
-	if err := d.cli.ContainerStart(ctx, created.ID, container.StartOptions{}); err != nil {
+	if err := d.cli.ContainerStart(ctx, created.ID, client.ContainerStartOptions{}); err != nil {
 		t.Fatalf("start install container: %v", err)
 	}
 

@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/docker/docker/client"
+	"github.com/moby/moby/client"
 
 	"github.com/briggleman/kraken/internal/agent"
 	"github.com/briggleman/kraken/internal/panel/cluster"
@@ -203,14 +203,14 @@ func TestAgentNonFileFailuresOnPowerAre500WithoutFileHints(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		host = "npipe:////./pipe/kraken_test_no_such_engine"
 	}
-	cli, err := client.NewClientWithOpts(client.WithHost(host))
+	cli, err := client.New(client.WithHost(host))
 	if err != nil {
 		t.Fatalf("docker client: %v", err)
 	}
 	defer cli.Close()
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	_, dockerDown := cli.Ping(ctx)
+	_, dockerDown := cli.Ping(ctx, client.PingOptions{})
 	if !client.IsErrConnectionFailed(dockerDown) {
 		t.Fatalf("precondition: Ping against a missing engine endpoint = %v, not a connection failure", dockerDown)
 	}

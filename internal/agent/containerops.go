@@ -5,7 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/client"
 
 	"github.com/briggleman/kraken/internal/shared/agentpb"
 	"github.com/briggleman/kraken/internal/shared/powerbudget"
@@ -22,7 +23,7 @@ import (
 // removals overlap. That is the slow-removal case the wait below exists for,
 // so it waits instead of failing.
 func removeAndAwait(ctx context.Context, c containerRemovalAPI, id, name string) error {
-	if err := c.ContainerRemove(ctx, id, container.RemoveOptions{Force: true}); err != nil && !isNotFound(err) && !isNameConflict(err) {
+	if err := c.ContainerRemove(ctx, id, client.ContainerRemoveOptions{Force: true}); err != nil && !isNotFound(err) && !isNameConflict(err) {
 		return fmt.Errorf("docker: remove %s: %w", name, err)
 	}
 	if name == "" {
@@ -112,7 +113,7 @@ const createdAdoptWindow = 30 * time.Second
 // adoptableCreated reports whether info is this server's own container, in the
 // `created` state, created within createdAdoptWindow of now.
 func adoptableCreated(info container.InspectResponse, serverID string, now time.Time) bool {
-	if info.ContainerJSONBase == nil || info.State == nil || info.State.Status != container.StateCreated {
+	if info.State == nil || info.State.Status != container.StateCreated {
 		return false
 	}
 	if info.Config == nil || info.Config.Labels[labelServerID] != serverID {
@@ -168,7 +169,7 @@ const stopConfirmMargin = powerbudget.StopConfirm
 // ContainerStop returning is not proof the container is down (#351): the
 // Panel's pre-update stop trusted it, and an install pass then ran while a
 // game container still held the data dir.
-func stopAndConfirm(ctx context.Context, c containerOps, name string, opts container.StopOptions, confirm time.Duration) error {
+func stopAndConfirm(ctx context.Context, c containerOps, name string, opts client.ContainerStopOptions, confirm time.Duration) error {
 	if err := c.ContainerStop(ctx, name, opts); err != nil {
 		if isNotFound(err) {
 			return nil

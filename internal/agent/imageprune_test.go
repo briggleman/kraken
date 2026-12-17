@@ -8,12 +8,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/docker/docker/api/types/filters"
-	"github.com/docker/docker/api/types/image"
+	"github.com/moby/moby/api/types/image"
+	"github.com/moby/moby/client"
 )
 
 // ImagesPrune completes the imageAPI seam (see images_test.go for the rest).
-func (f *fakeImages) ImagesPrune(_ context.Context, pruneFilter filters.Args) (image.PruneReport, error) {
+func (f *fakeImages) ImagesPrune(_ context.Context, pruneFilter client.Filters) (image.PruneReport, error) {
 	f.pruneFilters = append(f.pruneFilters, pruneFilter)
 	if f.pruneErr != nil {
 		return image.PruneReport{}, f.pruneErr
@@ -45,7 +45,7 @@ func TestPruneIfDuePassesDanglingFilter(t *testing.T) {
 	}
 	// Dangling only: an image any container still references — running or merely
 	// stopped — is not in this set, and the daemon would refuse it anyway.
-	got := f.pruneFilters[0].Get("dangling")
+	got := filterValues(f.pruneFilters[0], "dangling")
 	if len(got) != 1 || got[0] != "true" {
 		t.Errorf(`prune filter should be dangling=true, got %v`, got)
 	}

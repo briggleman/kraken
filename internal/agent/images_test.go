@@ -9,9 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/docker/docker/api/types/filters"
-	"github.com/docker/docker/api/types/image"
-	"github.com/docker/docker/client"
+	"github.com/moby/moby/api/types/image"
+	"github.com/moby/moby/client"
 )
 
 // fakeImages is the imageAPI seam: enough of the Docker client to drive the
@@ -34,7 +33,7 @@ type fakeImages struct {
 	pullCtxErr error
 
 	// Prune side (see imageprune_test.go).
-	pruneFilters []filters.Args
+	pruneFilters []client.Filters
 	pruneReport  image.PruneReport
 	pruneErr     error
 }
@@ -48,7 +47,7 @@ func (f *fakeImages) ImageInspect(_ context.Context, ref string, _ ...client.Ima
 	return image.InspectResponse{}, errors.New("no such image: " + ref)
 }
 
-func (f *fakeImages) ImagePull(ctx context.Context, ref string, _ image.PullOptions) (io.ReadCloser, error) {
+func (f *fakeImages) ImagePull(ctx context.Context, ref string, _ client.ImagePullOptions) (io.ReadCloser, error) {
 	f.mu.Lock()
 	f.pulls = append(f.pulls, ref)
 	gate := f.gate

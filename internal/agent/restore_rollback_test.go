@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
 	"google.golang.org/grpc/codes"
 	grpcstatus "google.golang.org/grpc/status"
 
@@ -96,9 +96,9 @@ func (g *gameDaemon) ContainerInspect(_ context.Context, name string) (container
 	if !g.found {
 		return container.InspectResponse{}, fmt.Errorf("no such container: %s: %w", name, cerrdefs.ErrNotFound)
 	}
-	return container.InspectResponse{ContainerJSONBase: &container.ContainerJSONBase{
-		ID: "c-" + name, Name: "/" + name, State: &container.State{Status: g.status, Running: g.status == "running"},
-	}}, nil
+	return container.InspectResponse{
+		ID: "c-" + name, Name: "/" + name, State: &container.State{Status: container.ContainerState(g.status), Running: g.status == "running"},
+	}, nil
 }
 
 // An install pass holds the same tree a restore would swap: while the install

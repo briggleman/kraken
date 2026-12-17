@@ -11,6 +11,8 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net"
+	"net/netip"
 	"os"
 	"path"
 	"path/filepath"
@@ -21,12 +23,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/filters"
-	"github.com/docker/docker/api/types/network"
-	"github.com/docker/docker/client"
-	"github.com/docker/docker/pkg/stdcopy"
-	"github.com/docker/go-connections/nat"
+	"github.com/moby/moby/api/pkg/stdcopy"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
+	"github.com/moby/moby/client"
 	"google.golang.org/grpc/codes"
 	grpcstatus "google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -51,7 +51,7 @@ func containerName(serverID string) string { return "kraken_" + serverID }
 // server in its own container with a persistent data volume, and a one-shot
 // container for the install/update phase.
 type DockerRuntime struct {
-	cli *client.Client
+	cli *dockerClient
 	// images is the same client, narrowed to the image calls, so the pull policy
 	// can be exercised against a fake in tests (#288). Never nil.
 	images imageAPI
@@ -166,7 +166,7 @@ type playerSample struct {
 // nodeOS is the operator's declared container mode, used until the daemon can be
 // asked directly.
 func NewDockerRuntime(ctx context.Context, nodeID, nodeOS string, wineEnabled bool, version string) (*DockerRuntime, error) {
-	cli, err := client.NewClientWithOpts(client.FromEnv, client.WithAPIVersionNegotiation())
+	cli, err := newDockerClient(client.FromEnv)
 	if err != nil {
 		return nil, fmt.Errorf("docker: new client: %w", err)
 	}
@@ -745,9 +745,9 @@ func (d *DockerRuntime) NodeInfo(ctx context.Context) (*agentpb.NodeInfo, error)
 // the truth is that we do not know. The Panel then falls back to the count,
 // which is zero, as it always was when the listing failed.
 func reportManagedContainers(ctx context.Context, ops containerOps) (list []*agentpb.ManagedContainer, live int32, reported bool) {
-	managed, err := ops.ContainerList(ctx, container.ListOptions{
+	managed, err := ops.ContainerList(ctx, client.ContainerListOptions{
 		All:     true,
-		Filters: filters.NewArgs(filters.Arg("label", labelManaged+"=true")),
+		Filters: make(client.Filters).Add("label", labelManaged+"=true"),
 	})
 	if err != nil {
 		return nil, 0, false
@@ -1102,7 +1102,7 @@ func (d *DockerRuntime) runInstallContainer(ctx context.Context, serverID string
 	// the verdict for the last one (see Install).
 	id = created.ID
 
-	if err := d.containers.ContainerStart(ctx, created.ID, container.StartOptions{}); err != nil {
+	if err := d.containers.ContainerStart(ctx, created.ID, client.ContainerStartOptions{}); err != nil {
 		return "", id, d.fail(emit, "start install container: "+err.Error())
 	}
 	pass := "running the install script"
@@ -1318,7 +1318,7 @@ func (d *DockerRuntime) ensureAndStart(ctx context.Context, serverID string, ref
 	if err := d.installs.check(serverID); err != nil {
 		return err
 	}
-	return d.containers.ContainerStart(ctx, containerName(serverID), container.StartOptions{})
+	return d.containers.ContainerStart(ctx, containerName(serverID), client.ContainerStartOptions{})
 }
 
 // ensureContainer makes sure a runnable container exists for the server. A
@@ -1434,19 +1434,19 @@ func (d *DockerRuntime) ApplyConfig(_ context.Context, serverID string, files ma
 
 func (d *DockerRuntime) createRuntimeContainer(ctx context.Context, spec *agentpb.ServerSpec) error {
 	dataPath := d.containerDataTarget(spec.ServerId)
-	exposed := nat.PortSet{}
-	bindings := nat.PortMap{}
+	exposed := network.PortSet{}
+	bindings := network.PortMap{}
 	for _, p := range spec.Ports {
 		proto := strings.ToLower(p.Protocol)
 		if proto != "tcp" && proto != "udp" {
 			proto = "tcp"
 		}
-		cp, err := nat.NewPort(proto, strconv.Itoa(int(p.ContainerPort)))
+		cp, err := network.ParsePort(strconv.Itoa(int(p.ContainerPort)) + "/" + proto)
 		if err != nil {
 			return fmt.Errorf("docker: port %s: %w", p.Name, err)
 		}
 		exposed[cp] = struct{}{}
-		bindings[cp] = []nat.PortBinding{{HostIP: "0.0.0.0", HostPort: strconv.Itoa(int(p.HostPort))}}
+		bindings[cp] = []network.PortBinding{{HostIP: netip.IPv4Unspecified(), HostPort: strconv.Itoa(int(p.HostPort))}}
 	}
 
 	cfg := &container.Config{
@@ -1504,15 +1504,21 @@ func (d *DockerRuntime) joinTransparent(ctx context.Context, spec *agentpb.Serve
 	host.NetworkMode = container.NetworkMode(name)
 	host.PortBindings = nil
 	cfg.ExposedPorts = nil
-	return &network.NetworkingConfig{EndpointsConfig: map[string]*network.EndpointSettings{
-		name: {MacAddress: spec.GetMacAddress()},
-	}}, nil
+	ep := &network.EndpointSettings{}
+	if mac := spec.GetMacAddress(); mac != "" {
+		hw, err := net.ParseMAC(mac)
+		if err != nil {
+			return nil, fmt.Errorf("docker: mac address %q: %w", mac, err)
+		}
+		ep.MacAddress = network.HardwareAddr(hw)
+	}
+	return &network.NetworkingConfig{EndpointsConfig: map[string]*network.EndpointSettings{name: ep}}, nil
 }
 
 func (d *DockerRuntime) stop(ctx context.Context, serverID string) error {
 	name := containerName(serverID)
 	timeout := int(stopGrace / time.Second)
-	opts := container.StopOptions{Timeout: &timeout}
+	opts := client.ContainerStopOptions{Timeout: &timeout}
 	// Windows containers don't support arbitrary stop signals (the daemon sends a
 	// shutdown event then kills); only honor a custom signal on Linux. A
 	// Windows-only name (e.g. CTRL_SHUTDOWN_EVENT) can reach a Linux container
@@ -1594,7 +1600,7 @@ func (d *DockerRuntime) StreamConsole(ctx context.Context, serverID string, tail
 	if tail >= 0 {
 		tailArg = strconv.Itoa(int(tail))
 	}
-	reader, err := d.cli.ContainerLogs(ctx, containerName(serverID), container.LogsOptions{
+	reader, err := d.cli.ContainerLogs(ctx, containerName(serverID), client.ContainerLogsOptions{
 		ShowStdout: true, ShowStderr: true, Follow: true, Tail: tailArg,
 	})
 	if err != nil {
@@ -1607,7 +1613,7 @@ func (d *DockerRuntime) StreamConsole(ctx context.Context, serverID string, tail
 }
 
 func (d *DockerRuntime) SendCommand(ctx context.Context, serverID, command string) error {
-	resp, err := d.cli.ContainerAttach(ctx, containerName(serverID), container.AttachOptions{
+	resp, err := d.cli.ContainerAttach(ctx, containerName(serverID), client.ContainerAttachOptions{
 		Stream: true, Stdin: true,
 	})
 	if err != nil {
@@ -1631,12 +1637,12 @@ func (d *DockerRuntime) StreamStats(ctx context.Context, serverID string, _ int3
 		}
 	}
 
-	resp, err := d.cli.ContainerStats(ctx, name, true)
+	stats, err := d.cli.ContainerStats(ctx, name, true)
 	if err != nil {
 		return fmt.Errorf("docker: container stats: %w", err)
 	}
-	defer resp.Body.Close()
-	dec := json.NewDecoder(resp.Body)
+	defer stats.Close()
+	dec := json.NewDecoder(stats)
 
 	// Disk usage is comparatively expensive (a `du` over the data dir), so sample
 	// it on a slow cadence and reuse the last value between samples.
@@ -2387,8 +2393,8 @@ func (d *DockerRuntime) inspectGameContainer(ctx context.Context, name string) (
 		}
 		return "", false, err
 	}
-	if info.ContainerJSONBase != nil && info.State != nil {
-		status = info.State.Status
+	if info.State != nil {
+		status = string(info.State.Status)
 	}
 	return status, true, nil
 }
@@ -2540,7 +2546,7 @@ func untouchedFailure(msg string) *agentpb.InstallEvent {
 // streamLogs streams a container's logs to fn until the stream ends (used for
 // the bounded install phase). demux is used for the unbounded console stream.
 func (d *DockerRuntime) streamLogs(ctx context.Context, id, tail string, fn func(stream, text string) error) error {
-	reader, err := d.containers.ContainerLogs(ctx, id, container.LogsOptions{
+	reader, err := d.containers.ContainerLogs(ctx, id, client.ContainerLogsOptions{
 		ShowStdout: true, ShowStderr: true, Follow: true, Tail: tail,
 	})
 	if err != nil {

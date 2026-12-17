@@ -18,6 +18,8 @@ import (
 	"google.golang.org/grpc/codes"
 	grpcstatus "google.golang.org/grpc/status"
 
+	"github.com/moby/moby/api/types/container"
+
 	"github.com/briggleman/kraken/internal/shared/agentpb"
 )
 
@@ -1172,7 +1174,7 @@ func (f *FakeRuntime) HoldDataDir(serverID, name, state string) {
 		f.holders = make(map[string][]dataDirHolder)
 	}
 	id := fmt.Sprintf("%064x", len(f.holders[serverID])+1)
-	f.holders[serverID] = append(f.holders[serverID], dataDirHolder{ID: id, Name: name, State: state})
+	f.holders[serverID] = append(f.holders[serverID], dataDirHolder{ID: id, Name: name, State: container.ContainerState(state)})
 }
 
 // errFakePassReported is how a fake pass says it already emitted its own

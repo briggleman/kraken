@@ -10,9 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/filters"
-	"github.com/docker/docker/client"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/client"
 
 	"github.com/briggleman/kraken/internal/shared/agentpb"
 )
@@ -149,8 +148,8 @@ const adoptReadyGrace = 10 * time.Minute
 // Idempotent: a server that already has a monitor is left alone, so a repeated
 // call can't reset a live crash-restart budget.
 func (d *DockerRuntime) adoptRunning(ctx context.Context) {
-	list, err := d.cli.ContainerList(ctx, container.ListOptions{
-		Filters: filters.NewArgs(filters.Arg("label", labelManaged+"=true")),
+	list, err := d.cli.ContainerList(ctx, client.ContainerListOptions{
+		Filters: make(client.Filters).Add("label", labelManaged+"=true"),
 	})
 	if err != nil {
 		slog.Warn("watchdog: could not list managed containers to adopt", "err", err)
@@ -179,7 +178,7 @@ func (d *DockerRuntime) adoptRunning(ctx context.Context) {
 
 // startedAt returns when a container was last started, falling back to now when
 // the daemon won't say (which only costs the readiness scan its history).
-func startedAt(ctx context.Context, cli *client.Client, containerID string) time.Time {
+func startedAt(ctx context.Context, cli *dockerClient, containerID string) time.Time {
 	insp, err := cli.ContainerInspect(ctx, containerID)
 	if err != nil || insp.State == nil || insp.State.StartedAt == "" {
 		return time.Now()
@@ -365,7 +364,7 @@ func (m *monitor) run(since time.Time) {
 // scanReady tails the container's logs (only lines since the given time) and
 // flips the state to RUNNING on the first line matching the ready regex.
 func (m *monitor) scanReady(since time.Time) {
-	reader, err := m.d.cli.ContainerLogs(m.ctx, containerName(m.serverID), container.LogsOptions{
+	reader, err := m.d.cli.ContainerLogs(m.ctx, containerName(m.serverID), client.ContainerLogsOptions{
 		ShowStdout: true,
 		ShowStderr: true,
 		Follow:     true,

@@ -9,7 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/client"
 	"google.golang.org/grpc/codes"
 	grpcstatus "google.golang.org/grpc/status"
 
@@ -436,7 +437,7 @@ func (d *DockerRuntime) appInfoSession(img string, windows bool, ids []string, n
 		return res, grpcstatus.Errorf(codes.Unavailable, "steam build check: create %s: %v", appInfoContainerName, err)
 	}
 	res.id = created.ID
-	if err := d.containers.ContainerStart(ctx, created.ID, container.StartOptions{}); err != nil {
+	if err := d.containers.ContainerStart(ctx, created.ID, client.ContainerStartOptions{}); err != nil {
 		return res, grpcstatus.Errorf(codes.Unavailable, "steam build check: start %s: %v", appInfoContainerName, err)
 	}
 	note("running steamcmd for apps " + strings.Join(ids, ","))

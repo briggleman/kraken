@@ -11,8 +11,8 @@ import (
 	"time"
 	"unicode/utf16"
 
-	"github.com/docker/docker/api/types/image"
-	"github.com/docker/docker/pkg/stdcopy"
+	"github.com/moby/moby/api/pkg/stdcopy"
+	"github.com/moby/moby/api/types/image"
 
 	"github.com/briggleman/kraken/internal/shared/agentpb"
 )
@@ -154,7 +154,7 @@ func TestContentLogCapture_MarkerGluedToSteamCMDsLastLine(t *testing.T) {
 // still be called one line at a time, since callers fold lines into state.
 func TestDemux_SerializesTheCallback(t *testing.T) {
 	var buf bytes.Buffer
-	out, errw := stdcopy.NewStdWriter(&buf, stdcopy.Stdout), stdcopy.NewStdWriter(&buf, stdcopy.Stderr)
+	out, errw := newStdWriter(&buf, stdcopy.Stdout), newStdWriter(&buf, stdcopy.Stderr)
 	for i := 0; i < 500; i++ {
 		_, _ = fmt.Fprintf(out, "out %d\n", i)
 		_, _ = fmt.Fprintf(errw, "err %d\n", i)

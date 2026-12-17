@@ -8,20 +8,19 @@ import (
 	"strings"
 	"time"
 
-	"github.com/docker/docker/api/types/filters"
-	"github.com/docker/docker/api/types/image"
-	"github.com/docker/docker/client"
+	"github.com/moby/moby/api/types/image"
+	"github.com/moby/moby/client"
 
 	"github.com/briggleman/kraken/internal/shared/powerbudget"
 )
 
 // imageAPI is the slice of the Docker client the image paths use. It exists as a
 // seam so the pull-then-fall-back policy below can be unit-tested without a
-// daemon (#288); in production the field holds *client.Client itself.
+// daemon (#288); in production the field holds the Agent's dockerClient adapter.
 type imageAPI interface {
 	ImageInspect(ctx context.Context, ref string, opts ...client.ImageInspectOption) (image.InspectResponse, error)
-	ImagePull(ctx context.Context, ref string, options image.PullOptions) (io.ReadCloser, error)
-	ImagesPrune(ctx context.Context, pruneFilter filters.Args) (image.PruneReport, error)
+	ImagePull(ctx context.Context, ref string, options client.ImagePullOptions) (io.ReadCloser, error)
+	ImagesPrune(ctx context.Context, pruneFilter client.Filters) (image.PruneReport, error)
 }
 
 // imagePullPolicy decides how hard the Agent tries the registry before settling
@@ -265,7 +264,7 @@ func (d *DockerRuntime) skipPull(ref string, hasLocal bool) (string, bool) {
 func (d *DockerRuntime) doPull(ctx context.Context, ref string, timeout time.Duration) error {
 	pctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	rc, err := d.images.ImagePull(pctx, ref, image.PullOptions{})
+	rc, err := d.images.ImagePull(pctx, ref, client.ImagePullOptions{})
 	if err != nil {
 		return err
 	}

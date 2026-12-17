@@ -11,9 +11,10 @@ import (
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/network"
-	"github.com/docker/docker/pkg/stdcopy"
+	"github.com/moby/moby/api/pkg/stdcopy"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
+	"github.com/moby/moby/client"
 	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
 
 	"github.com/briggleman/kraken/internal/shared/agentpb"
@@ -50,7 +51,7 @@ type fakeOps struct {
 	passLogs [][]string // the output of each created container, in order
 }
 
-func (f *fakeOps) ContainerList(_ context.Context, _ container.ListOptions) ([]container.Summary, error) {
+func (f *fakeOps) ContainerList(_ context.Context, _ client.ContainerListOptions) ([]container.Summary, error) {
 	f.lists++
 	return f.list, f.listErr
 }
@@ -65,15 +66,17 @@ func (f *fakeOps) ContainerCreate(_ context.Context, cfg *container.Config, _ *c
 	return container.CreateResponse{ID: fmt.Sprintf("install-%d", len(f.creates))}, nil
 }
 
-func (f *fakeOps) ContainerStart(context.Context, string, container.StartOptions) error { return nil }
+func (f *fakeOps) ContainerStart(context.Context, string, client.ContainerStartOptions) error {
+	return nil
+}
 
 // ContainerLogs replays the pass's scripted output in Docker's multiplexed
 // stdout format, the way the daemon streams it.
-func (f *fakeOps) ContainerLogs(_ context.Context, id string, _ container.LogsOptions) (io.ReadCloser, error) {
+func (f *fakeOps) ContainerLogs(_ context.Context, id string, _ client.ContainerLogsOptions) (io.ReadCloser, error) {
 	var n int
 	_, _ = fmt.Sscanf(id, "install-%d", &n)
 	var buf bytes.Buffer
-	w := stdcopy.NewStdWriter(&buf, stdcopy.Stdout)
+	w := newStdWriter(&buf, stdcopy.Stdout)
 	if n >= 1 && n <= len(f.passLogs) {
 		for _, line := range f.passLogs[n-1] {
 			_, _ = w.Write([]byte(line + "\n"))
@@ -103,7 +106,7 @@ func (f *fakeOps) ContainerInspect(_ context.Context, name string) (container.In
 	return container.InspectResponse{}, fmt.Errorf("no such container %s: %w", name, cerrdefs.ErrNotFound)
 }
 
-func (f *fakeOps) ContainerRemove(_ context.Context, id string, _ container.RemoveOptions) error {
+func (f *fakeOps) ContainerRemove(_ context.Context, id string, _ client.ContainerRemoveOptions) error {
 	f.removed = append(f.removed, id)
 	for name, info := range f.names {
 		if info.ID == id {
@@ -121,7 +124,7 @@ func (f *fakeOps) ContainerKill(context.Context, string, string) error {
 	return nil
 }
 
-func (f *fakeOps) ContainerStop(_ context.Context, _ string, _ container.StopOptions) error {
+func (f *fakeOps) ContainerStop(_ context.Context, _ string, _ client.ContainerStopOptions) error {
 	f.stops++
 	return f.stopErr
 }
@@ -157,7 +160,7 @@ var (
 	otherID   = strings.Repeat("c", 64)
 )
 
-func summary(id, name, state string, labels map[string]string, sources ...string) container.Summary {
+func summary(id, name string, state container.ContainerState, labels map[string]string, sources ...string) container.Summary {
 	s := container.Summary{ID: id, Names: []string{"/" + name}, State: state, Labels: labels}
 	for _, src := range sources {
 		s.Mounts = append(s.Mounts, container.MountPoint{Type: "bind", Source: src, Destination: `C:\data`, RW: true})
@@ -173,7 +176,7 @@ func withName(f *fakeOps, id, name string) {
 	if f.names == nil {
 		f.names = make(map[string]container.InspectResponse)
 	}
-	f.names[name] = container.InspectResponse{ContainerJSONBase: &container.ContainerJSONBase{ID: id, Name: "/" + name}}
+	f.names[name] = container.InspectResponse{ID: id, Name: "/" + name}
 }
 
 func runGuard(t *testing.T, f *fakeOps) ([]string, error) {
@@ -464,7 +467,7 @@ func TestParseSelfContainerID(t *testing.T) {
 // Only the states Docker defines as "no process" are cleared; every other
 // state — including one this Agent has never heard of — blocks the pass.
 func TestPlanDataDirHolders_States(t *testing.T) {
-	cases := map[string]bool{ // state → refused
+	cases := map[container.ContainerState]bool{ // state → refused
 		container.StateCreated:    false,
 		container.StateExited:     false,
 		container.StateDead:       false,
@@ -486,7 +489,7 @@ func TestPlanDataDirHolders_States(t *testing.T) {
 
 func TestStopAndConfirm_MissingContainerIsStopped(t *testing.T) {
 	f := &fakeOps{stopErr: fmt.Errorf("no such container: %w", cerrdefs.ErrNotFound)}
-	if err := stopAndConfirm(context.Background(), f, guardName, container.StopOptions{}, time.Second); err != nil {
+	if err := stopAndConfirm(context.Background(), f, guardName, client.ContainerStopOptions{}, time.Second); err != nil {
 		t.Fatalf("stopping a container that is not there must succeed: %v", err)
 	}
 	if f.waits != 0 {
@@ -496,7 +499,7 @@ func TestStopAndConfirm_MissingContainerIsStopped(t *testing.T) {
 
 func TestStopAndConfirm_WaitsForTheDaemonToAgree(t *testing.T) {
 	f := &fakeOps{}
-	if err := stopAndConfirm(context.Background(), f, guardName, container.StopOptions{}, time.Second); err != nil {
+	if err := stopAndConfirm(context.Background(), f, guardName, client.ContainerStopOptions{}, time.Second); err != nil {
 		t.Fatalf("stop: %v", err)
 	}
 	if f.stops != 1 || f.waits != 1 {
@@ -506,7 +509,7 @@ func TestStopAndConfirm_WaitsForTheDaemonToAgree(t *testing.T) {
 
 func TestStopAndConfirm_RemovedWhileWaitingIsStopped(t *testing.T) {
 	f := &fakeOps{waitErr: fmt.Errorf("no such container: %w", cerrdefs.ErrNotFound)}
-	if err := stopAndConfirm(context.Background(), f, guardName, container.StopOptions{}, time.Second); err != nil {
+	if err := stopAndConfirm(context.Background(), f, guardName, client.ContainerStopOptions{}, time.Second); err != nil {
 		t.Fatalf("a container that vanished during the wait is stopped: %v", err)
 	}
 }
@@ -514,7 +517,7 @@ func TestStopAndConfirm_RemovedWhileWaitingIsStopped(t *testing.T) {
 func TestStopAndConfirm_StillRunningIsAnError(t *testing.T) {
 	f := &fakeOps{waitBlock: true}
 	start := time.Now()
-	err := stopAndConfirm(context.Background(), f, guardName, container.StopOptions{}, 30*time.Millisecond)
+	err := stopAndConfirm(context.Background(), f, guardName, client.ContainerStopOptions{}, 30*time.Millisecond)
 	if err == nil || !strings.Contains(err.Error(), "still running") {
 		t.Fatalf("a stop the daemon never confirms must fail distinctly; got %v", err)
 	}
@@ -525,7 +528,7 @@ func TestStopAndConfirm_StillRunningIsAnError(t *testing.T) {
 
 func TestStopAndConfirm_OtherStopErrorsSurface(t *testing.T) {
 	f := &fakeOps{stopErr: errors.New("daemon hung up")}
-	if err := stopAndConfirm(context.Background(), f, guardName, container.StopOptions{}, time.Second); err == nil {
+	if err := stopAndConfirm(context.Background(), f, guardName, client.ContainerStopOptions{}, time.Second); err == nil {
 		t.Fatal("a stop the daemon rejected must fail")
 	}
 }
@@ -558,8 +561,8 @@ func TestRemoveAndAwait_OtherRemoveErrorsFail(t *testing.T) {
 
 func inspectState(id, serverID string, running bool) container.InspectResponse {
 	return container.InspectResponse{
-		ContainerJSONBase: &container.ContainerJSONBase{ID: id, State: &container.State{Running: running}},
-		Config:            &container.Config{Labels: map[string]string{labelServerID: serverID}},
+		ID: id, State: &container.State{Running: running},
+		Config: &container.Config{Labels: map[string]string{labelServerID: serverID}},
 	}
 }
 
@@ -619,7 +622,7 @@ func TestDecideNameHolder(t *testing.T) {
 		{"ours, exited", inspectState(exitedID, guardServer, false), holderRemove},
 		{"foreign, running", inspectState(otherID, "srv-2", true), holderRefuse},
 		{"foreign, exited", inspectState(otherID, "srv-2", false), holderRemove},
-		{"no state", container.InspectResponse{ContainerJSONBase: &container.ContainerJSONBase{ID: otherID}}, holderRemove},
+		{"no state", container.InspectResponse{ID: otherID}, holderRemove},
 		// The other start, caught between its create and its ContainerStart.
 		{"ours, created", createdState(runningID, guardServer), holderAdopt},
 		{"foreign, created", createdState(otherID, "srv-2"), holderRemove},
@@ -675,14 +678,14 @@ func TestResolveNameConflict_ClearsAStoppedOrphan(t *testing.T) {
 // dir is in, an install container is never run while that container is live,
 // and a stopped one never blocks the pass.
 func TestFakeInstall_NeverRunsWhileADataDirHolderIsLive(t *testing.T) {
-	states := []string{
+	states := []container.ContainerState{
 		container.StateCreated, container.StateRunning, container.StatePaused, container.StateRestarting,
 		container.StateRemoving, container.StateExited, container.StateDead, "something-new",
 	}
 	for _, state := range states {
-		t.Run(state, func(t *testing.T) {
+		t.Run(string(state), func(t *testing.T) {
 			f := NewFakeRuntime("n", "windows", false, "test")
-			f.HoldDataDir(guardServer, guardName, state)
+			f.HoldDataDir(guardServer, guardName, string(state))
 			var failed string
 			var lines []string
 			err := f.Install(context.Background(), &agentpb.InstallServerRequest{ServerId: guardServer, InstallScript: "steamcmd"},

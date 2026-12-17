@@ -6,15 +6,16 @@ import (
 	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/client"
 )
 
 // containerRemovalAPI is the slice of the Docker client that removing a
 // container and waiting out its name needs. It is a seam so the removal paths —
 // the recreate in ensureContainer, and Remove — can be tested without a daemon;
-// in production the field holds *client.Client itself.
+// in production the field holds the Agent's dockerClient adapter.
 type containerRemovalAPI interface {
-	ContainerRemove(ctx context.Context, containerID string, options container.RemoveOptions) error
+	ContainerRemove(ctx context.Context, containerID string, options client.ContainerRemoveOptions) error
 	ContainerInspect(ctx context.Context, containerID string) (container.InspectResponse, error)
 }
 

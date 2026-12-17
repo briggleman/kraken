@@ -10,9 +10,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
-
 	"github.com/briggleman/kraken/internal/shared/agentpb"
+	"github.com/moby/moby/client"
 )
 
 // logRoster is the "log" player-query method: the set of players a server's
@@ -145,7 +144,7 @@ func (r *logRoster) down() {
 // replay after an Agent restart does not stamp everyone with "just now".
 func (d *DockerRuntime) followRoster(ctx context.Context, serverID string, r *logRoster, since time.Time) {
 	defer r.down()
-	reader, err := d.cli.ContainerLogs(ctx, containerName(serverID), container.LogsOptions{
+	reader, err := d.cli.ContainerLogs(ctx, containerName(serverID), client.ContainerLogsOptions{
 		ShowStdout: true,
 		ShowStderr: true,
 		Follow:     true,

@@ -5,7 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/client"
 )
 
 // listingOps is a containerOps whose only working method is ContainerList: it
@@ -17,10 +18,10 @@ type listingOps struct {
 
 	containers []container.Summary
 	err        error
-	asked      container.ListOptions
+	asked      client.ContainerListOptions
 }
 
-func (l *listingOps) ContainerList(_ context.Context, opts container.ListOptions) ([]container.Summary, error) {
+func (l *listingOps) ContainerList(_ context.Context, opts client.ContainerListOptions) ([]container.Summary, error) {
 	l.asked = opts
 	return l.containers, l.err
 }
@@ -48,7 +49,7 @@ func TestReportManagedContainers(t *testing.T) {
 	if !ops.asked.All {
 		t.Errorf("listed without All: true — stopped containers would never be reported")
 	}
-	if got := ops.asked.Filters.Get("label"); len(got) != 1 || got[0] != labelManaged+"=true" {
+	if got := filterValues(ops.asked.Filters, "label"); len(got) != 1 || got[0] != labelManaged+"=true" {
 		t.Errorf("label filter = %v, want %s=true", got, labelManaged)
 	}
 	if !reported {

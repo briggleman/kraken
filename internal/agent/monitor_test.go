@@ -7,7 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/client"
 
 	"github.com/briggleman/kraken/internal/shared/agentpb"
 )
@@ -59,9 +60,9 @@ func (f *watchdogContainers) ContainerInspect(_ context.Context, ref string) (co
 	if f.gone.Load() {
 		return container.InspectResponse{}, errors.New("no such container: " + ref)
 	}
-	return container.InspectResponse{ContainerJSONBase: &container.ContainerJSONBase{
+	return container.InspectResponse{
 		ID: "id-" + ref, Name: "/" + ref, State: &container.State{Running: true, Status: "running"},
-	}}, nil
+	}, nil
 }
 
 func (f *watchdogContainers) ContainerWait(ctx context.Context, _ string, _ container.WaitCondition) (<-chan container.WaitResponse, <-chan error) {
@@ -77,7 +78,7 @@ func (f *watchdogContainers) ContainerWait(ctx context.Context, _ string, _ cont
 	return statusCh, errCh
 }
 
-func (f *watchdogContainers) ContainerStart(context.Context, string, container.StartOptions) error {
+func (f *watchdogContainers) ContainerStart(context.Context, string, client.ContainerStartOptions) error {
 	f.started <- struct{}{}
 	return f.startErr
 }

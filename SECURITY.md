@@ -1288,3 +1288,39 @@ A link with the password switch on shows the **current** password, so
 changing the password does not shut out someone holding the link; revoke it
 too. The wiki's share-links page says to change the password when revoking;
 it now also says to revoke when changing.
+
+## Dependency sweep + Docker SDK migration (2026-12-17)
+
+Pass on `main` at 0.71.1: GitHub security alerts, `govulncheck`, `npm audit`.
+
+### Fixed this pass
+
+- **`GO-2026-7077`** — data race in `github.com/pkg/sftp` that lets a client
+  crash the server with pipelined OPEN and READ/WRITE requests. Reachable: the
+  Agent's SFTP server. **Fix:** v1.13.10 → v1.13.13 (#487).
+- **`GO-2026-7052`, `GO-2026-7051`, `GO-2026-7049`, `GO-2026-7039`,
+  `GO-2026-7037`** — CPU and memory exhaustion in `net/http` and
+  `mime/multipart`, reachable from the Panel's HTTP server and the file-upload
+  handler. **Fix:** toolchain go1.26.11 → go1.26.12, `golang.org/x/net`
+  v0.62.0 → v0.65.0 (#487).
+- **`GO-2026-6824`** — `go-chi/chi` v5.4.0 → v5.5.0. Imported, not called (#487).
+
+### Docker SDK advisories retired
+
+The Agent moved from `github.com/docker/docker` (v28.5.2, the last release of
+that module path) to `github.com/moby/moby/client` and
+`github.com/moby/moby/api` (#489). Advisories filed against the old path could
+never be fixed there, so they were accepted pass after pass. With the old
+module out of the build, `govulncheck` no longer reports any of them:
+`GO-2026-4883`, `GO-2026-4887`, `GO-2026-5617`, `GO-2026-5668`, `GO-2026-5746`,
+and the new `GO-2026-7067` (Dependabot alert 56, Swarm overlay frame
+injection). None was ever on a Kraken call path; all are daemon-side.
+
+Every SDK call now goes through one adapter, `internal/agent/dockerclient.go`.
+
+### Accepted with monitoring (no upstream fix)
+
+`govulncheck` reports one advisory: **`GO-2026-5051`** (go-smb2 client,
+operator-configured share), unchanged.
+
+`npm audit` (web): 0 vulnerabilities.

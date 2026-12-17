@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/docker/docker/api/types/filters"
+	"github.com/moby/moby/client"
 )
 
 // Game-server base images are large — kraken-steam-win is multi-gigabyte — and
@@ -160,7 +160,7 @@ func (d *DockerRuntime) pruneDanglingImages(ctx context.Context) {
 	// dangling=true is the narrow filter: only images no tag points at any more.
 	// Never a bare ImageRemove loop — that would have to reimplement the
 	// in-use checks the daemon already enforces.
-	report, err := d.images.ImagesPrune(pctx, filters.NewArgs(filters.Arg("dangling", "true")))
+	report, err := d.images.ImagesPrune(pctx, make(client.Filters).Add("dangling", "true"))
 	if err != nil {
 		// The clock is left alone on failure, so the next hourly check retries
 		// rather than waiting out another week.

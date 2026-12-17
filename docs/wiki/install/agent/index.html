@@ -305,10 +305,7 @@ non-overlapping ranges in the Panel&#39;s node settings. A tunnel-mode Agent
 survives losing that race and reports the conflict; a direct-mode one will not
 start.</p>
 </div>
-</aside>
-
-
-<h2 id="docker">Docker <a class="hlink" href="#docker" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</aside><h2 id="docker">Docker <a class="hlink" href="#docker" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <p>An Agent can run as a container, from
 <a href="https://github.com/briggleman/kraken/blob/main/deploy/agent.Dockerfile"><code>deploy/agent.Dockerfile</code></a>
 as image <code>ghcr.io/briggleman/kraken-agent</code>, and the compose stack&#39;s third
@@ -324,10 +321,7 @@ a container-only path like <code>/data</code> sends game servers to a different 
 than the Agent&#39;s file browser, backups and SFTP are looking at. Where you truly
 cannot match the paths, set <code>KRAKEN_HOST_DATA_DIR</code> to the host path.</p>
 </div>
-</aside>
-
-
-<p>Handing a container the Docker socket gives it the host&#39;s daemon. A bare-metal
+</aside><p>Handing a container the Docker socket gives it the host&#39;s daemon. A bare-metal
 Agent holds the same authority, which is why the Agent&#39;s gRPC in this stack
 binds <code>127.0.0.1:9090</code>: Agent gRPC has no application-level auth, mTLS is the
 whole trust boundary, and a plaintext listener on a LAN address hands the socket
@@ -355,10 +349,7 @@ dialog can prefill itself, and starts serving.</li>
 <figure class="shot">
 <a href="/wiki/assets/shots/node-add.webp"><img src="/wiki/assets/shots/node-add.webp" alt="the Add node sheet with a freshly minted enrollment token, the CA fingerprint and the rendered Linux install command, in tunnel mode" width="1440" height="900" loading="lazy" decoding="async" /></a>
 <figcaption>the Add node sheet with a freshly minted enrollment token, the CA fingerprint and the rendered Linux install command, in tunnel mode</figcaption>
-</figure>
-
-
-<p>The bundle lands in the Agent&#39;s state directory: <code>agent.pem</code>, <code>agent-key.pem</code>
+</figure><p>The bundle lands in the Agent&#39;s state directory: <code>agent.pem</code>, <code>agent-key.pem</code>
 and <code>ca.pem</code> under <code>/var/lib/kraken</code> on Linux or <code>C:\kraken\state</code> on Windows.
 (<code>krakenctl enroll -out &lt;root&gt;/certs</code> writes the same three files to
 <code>&lt;root&gt;/certs</code>, which the Agent adopts on its own once all three exist.) That
@@ -373,10 +364,7 @@ Treat it like a password, and prefer pasting the whole rendered command over
 mailing the token around. The CA fingerprint is not secret; it is a pin, and
 enrolling without one means trusting whatever CA answers.</p>
 </div>
-</aside>
-
-
-<h3 id="tunnel-or-direct">tunnel or direct <a class="hlink" href="#tunnel-or-direct" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</aside><h3 id="tunnel-or-direct">tunnel or direct <a class="hlink" href="#tunnel-or-direct" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <p><strong>Tunnel</strong>: the Agent holds one outbound mTLS connection to the Panel&#39;s <code>:9443</code>
 listener and everything rides it — deploys, console, stats, file operations,
 backups, self-update. No inbound firewall rules, and it works behind NAT you do
@@ -402,10 +390,7 @@ its vitals move, nothing looks wrong, and every deploy fails with &quot;no node 
 host this spec&quot; because the scheduler has nowhere to put the game&#39;s ports. When
 a deploy is refused and the fleet looks healthy, check the range first.</p>
 </div>
-</aside>
-
-
-<p>Game ports are published <strong>1:1</strong>: the port the Panel assigns is the port on the
+</aside><p>Game ports are published <strong>1:1</strong>: the port the Panel assigns is the port on the
 host and the port players connect to. Forward them on your router, and keep the
 pools non-overlapping where two Agents share a port space.</p>
     </article>

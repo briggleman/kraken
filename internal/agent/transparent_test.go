@@ -3,15 +3,16 @@ package agent
 import (
 	"context"
 	"errors"
+	"net"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/network"
-	"github.com/docker/go-connections/nat"
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
+	"github.com/moby/moby/client"
 
 	"github.com/briggleman/kraken/internal/shared/agentpb"
 )
@@ -24,16 +25,16 @@ type fakeNetworks struct {
 	listErr error
 }
 
-func (f *fakeNetworks) NetworkList(_ context.Context, o network.ListOptions) ([]network.Summary, error) {
+func (f *fakeNetworks) NetworkList(_ context.Context, o client.NetworkListOptions) ([]network.Summary, error) {
 	if f.listErr != nil {
 		return nil, f.listErr
 	}
 	var out []network.Summary
 	for _, n := range f.nets {
-		if d := o.Filters.Get("driver"); len(d) > 0 && !strings.EqualFold(n.Driver, d[0]) {
+		if d := filterValues(o.Filters, "driver"); len(d) > 0 && !strings.EqualFold(n.Driver, d[0]) {
 			continue
 		}
-		if nm := o.Filters.Get("name"); len(nm) > 0 && n.Name != nm[0] {
+		if nm := filterValues(o.Filters, "name"); len(nm) > 0 && n.Name != nm[0] {
 			continue
 		}
 		out = append(out, n)
@@ -41,10 +42,10 @@ func (f *fakeNetworks) NetworkList(_ context.Context, o network.ListOptions) ([]
 	return out, nil
 }
 
-func (f *fakeNetworks) NetworkCreate(_ context.Context, name string, o network.CreateOptions) (network.CreateResponse, error) {
+func (f *fakeNetworks) NetworkCreate(_ context.Context, name string, o client.NetworkCreateOptions) (network.CreateResponse, error) {
 	f.created = append(f.created, name)
 	f.opts = o.Options
-	f.nets = append(f.nets, network.Summary{Name: name, Driver: o.Driver, Options: o.Options})
+	f.nets = append(f.nets, network.Summary{Network: network.Network{Name: name, Driver: o.Driver, Options: o.Options}})
 	return network.CreateResponse{ID: "id-" + name}, nil
 }
 
@@ -53,7 +54,7 @@ func transparentNetSummary(name, adapter, vlan string) network.Summary {
 	if vlan != "" {
 		opts[optWindowsVLAN] = vlan
 	}
-	return network.Summary{Name: name, Driver: "transparent", Options: opts}
+	return network.Summary{Network: network.Network{Name: name, Driver: "transparent", Options: opts}}
 }
 
 func TestEnsureTransparent(t *testing.T) {
@@ -61,7 +62,7 @@ func TestEnsureTransparent(t *testing.T) {
 
 	t.Run("adopts the operator's network on the same adapter and VLAN", func(t *testing.T) {
 		f := &fakeNetworks{nets: []network.Summary{
-			{Name: "nat", Driver: "nat"},
+			{Network: network.Network{Name: "nat", Driver: "nat"}},
 			transparentNetSummary("my-games", "ethernet 3", "20"),
 		}}
 		name, err := ensureTransparent(context.Background(), f, want)
@@ -252,8 +253,8 @@ func TestJoinTransparent(t *testing.T) {
 	d.transparent.settings = &transparentSettings{Adapter: "Ethernet 3", VLAN: 20}
 	d.transparent.name = "kraken-vlan20"
 
-	cfg := &container.Config{ExposedPorts: nat.PortSet{"28000/udp": {}}}
-	host := &container.HostConfig{PortBindings: nat.PortMap{"28000/udp": {{HostPort: "28000"}}}}
+	cfg := &container.Config{ExposedPorts: network.PortSet{network.MustParsePort("28000/udp"): {}}}
+	host := &container.HostConfig{PortBindings: network.PortMap{network.MustParsePort("28000/udp"): {{HostPort: "28000"}}}}
 	sp := &agentpb.ServerSpec{NetworkMode: "transparent", MacAddress: "02:4b:aa:bb:cc:dd"}
 	ctx := context.Background()
 	netCfg, err := d.joinTransparent(ctx, sp, cfg, host)
@@ -263,7 +264,7 @@ func TestJoinTransparent(t *testing.T) {
 	if host.NetworkMode != "kraken-vlan20" || host.PortBindings != nil || cfg.ExposedPorts != nil {
 		t.Fatalf("network %q, bindings %v, exposed %v; want the network and nothing published", host.NetworkMode, host.PortBindings, cfg.ExposedPorts)
 	}
-	if ep := netCfg.EndpointsConfig["kraken-vlan20"]; ep == nil || ep.MacAddress != "02:4b:aa:bb:cc:dd" {
+	if ep := netCfg.EndpointsConfig["kraken-vlan20"]; ep == nil || net.HardwareAddr(ep.MacAddress).String() != "02:4b:aa:bb:cc:dd" {
 		t.Fatalf("endpoint config %+v; want the server's MAC", netCfg.EndpointsConfig)
 	}
 

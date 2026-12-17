@@ -192,10 +192,7 @@ is somebody fumbling, a screen of magenta is something to go and fix.</p>
 <figure class="shot">
 <a href="/wiki/assets/shots/audit-failures.webp"><img src="/wiki/assets/shots/audit-failures.webp" alt="the audit log filtered to failures: 4xx rows in violet where the caller got it wrong, 5xx in magenta where the Panel could not reach a node" width="1440" height="900" loading="lazy" decoding="async" /></a>
 <figcaption>the audit log filtered to failures: 4xx rows in violet where the caller got it wrong, 5xx in magenta where the Panel could not reach a node</figcaption>
-</figure>
-
-
-<h2 id="download-tokens-leave-two-rows">Download tokens leave two rows <a class="hlink" href="#download-tokens-leave-two-rows" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</figure><h2 id="download-tokens-leave-two-rows">Download tokens leave two rows <a class="hlink" href="#download-tokens-leave-two-rows" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <p>A tokenised file download writes a <strong>mint</strong> row and a <strong>redemption</strong> row:</p>
 <ul>
 <li><code>POST /servers/{id}/files/download-token — mint download token (zip, 3 paths)</code></li>
@@ -281,10 +278,7 @@ default after a typo would be pruning on a schedule nobody chose.</p>
 deletes an audit row, and the API offers no way to — the log is append-only to
 everything except the window.</p>
 </div>
-</aside>
-
-
-<h2 id="push-alerts-leave-one-row-per-phone">Push alerts leave one row per phone <a class="hlink" href="#push-alerts-leave-one-row-per-phone" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</aside><h2 id="push-alerts-leave-one-row-per-phone">Push alerts leave one row per phone <a class="hlink" href="#push-alerts-leave-one-row-per-phone" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <p>Every <a href="/wiki/operate/alerts/">push alert</a> the Panel sends leaves one row per
 phone it went to, written by the Panel itself: actor <code>system</code>, no source
 address, target <code>device</code> and the phone&#39;s id, and the relay&#39;s HTTP status. The

@@ -14,8 +14,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/docker/docker/api/types/filters"
-	"github.com/docker/docker/api/types/network"
+	"github.com/moby/moby/api/types/network"
+	"github.com/moby/moby/client"
 
 	"github.com/briggleman/kraken/internal/shared/agentpb"
 )
@@ -75,10 +75,10 @@ func (t transparentSettings) netName() string {
 }
 
 // networkOps is the slice of the Docker client the transparent network needs.
-// *client.Client satisfies it; tests use a fake.
+// the dockerClient adapter satisfies it; tests use a fake.
 type networkOps interface {
-	NetworkList(ctx context.Context, options network.ListOptions) ([]network.Summary, error)
-	NetworkCreate(ctx context.Context, name string, options network.CreateOptions) (network.CreateResponse, error)
+	NetworkList(ctx context.Context, options client.NetworkListOptions) ([]network.Summary, error)
+	NetworkCreate(ctx context.Context, name string, options client.NetworkCreateOptions) (network.CreateResponse, error)
 }
 
 // transparentNet is the Agent's view of the node's transparent network.
@@ -127,12 +127,12 @@ func vlanOption(opts map[string]string) int32 {
 // lookupTransparent finds the node's transparent network without creating one:
 // "" and no error when none on the adapter and VLAN exists.
 func lookupTransparent(ctx context.Context, ops networkOps, want transparentSettings) (string, error) {
-	nets, err := ops.NetworkList(ctx, network.ListOptions{Filters: filters.NewArgs(filters.Arg("driver", transparentDriver))})
+	nets, err := ops.NetworkList(ctx, client.NetworkListOptions{Filters: make(client.Filters).Add("driver", transparentDriver)})
 	if err != nil {
 		return "", fmt.Errorf("list networks: %w", err)
 	}
 	// A driver filter is advisory on some daemons; list everything named ours too.
-	all, err := ops.NetworkList(ctx, network.ListOptions{Filters: filters.NewArgs(filters.Arg("name", want.netName()))})
+	all, err := ops.NetworkList(ctx, client.NetworkListOptions{Filters: make(client.Filters).Add("name", want.netName())})
 	if err == nil {
 		nets = append(nets, all...)
 	}
@@ -151,7 +151,7 @@ func ensureTransparent(ctx context.Context, ops networkOps, want transparentSett
 	}
 	slog.Warn("creating the transparent network for game containers; the host's network connections drop while Windows moves its address onto the new switch",
 		"network", want.netName(), "adapter", want.Adapter, "vlan", want.VLAN)
-	if _, err := ops.NetworkCreate(ctx, want.netName(), network.CreateOptions{Driver: transparentDriver, Options: opts}); err != nil {
+	if _, err := ops.NetworkCreate(ctx, want.netName(), client.NetworkCreateOptions{Driver: transparentDriver, Options: opts}); err != nil {
 		return "", fmt.Errorf("create network %s on %q: %w", want.netName(), want.Adapter, err)
 	}
 	return want.netName(), nil
@@ -417,8 +417,8 @@ func (d *DockerRuntime) containerAddress(ctx context.Context, serverID string) s
 	}
 	name, _ := d.transparentNetwork()
 	if insp.NetworkSettings != nil {
-		if ep, ok := insp.NetworkSettings.Networks[name]; ok && ep != nil && validLeasedIP(ep.IPAddress) {
-			return ep.IPAddress
+		if ep, ok := insp.NetworkSettings.Networks[name]; ok && ep != nil && validLeasedIP(ep.IPAddress.String()) {
+			return ep.IPAddress.String()
 		}
 	}
 	if ip, ok := d.addrCache.get(insp.ID); ok {

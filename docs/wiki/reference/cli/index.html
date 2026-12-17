@@ -171,10 +171,7 @@ remote Panel, and the failure arrives later as a node that enrolled fine and
 then reads offline. This only matters in direct mode, where the Panel dials in.
 A tunnel node dials out and needs no reachable address at all.</p>
 </div>
-</aside>
-
-
-<h2 id="krakenctl-gen-certs"><code>krakenctl gen-certs</code> <a class="hlink" href="#krakenctl-gen-certs" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</aside><h2 id="krakenctl-gen-certs"><code>krakenctl gen-certs</code> <a class="hlink" href="#krakenctl-gen-certs" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <p>The manual path, for a setup that is not using enrollment: it generates a CA, a
 Panel client certificate and an Agent server certificate as PEM files.</p>
 <div class="cmd" data-lang="sh"><button class="cmd-copy" type="button" data-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>copy</span></button><pre><code>krakenctl gen-certs [-out DIR] [-agent-hosts h1,h2,…]</code></pre></div>

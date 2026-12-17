@@ -157,10 +157,7 @@ at-rest secret: Steam credentials, the CA private key, SFTP keys, integration
 tokens. Back that file up. Losing the key means every stored secret becomes
 unrecoverable. Keep it <code>0640 root:kraken</code>, which is how the installer leaves it.</p>
 </div>
-</aside>
-
-
-<h2 id="configure">Configure <a class="hlink" href="#configure" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</aside><h2 id="configure">Configure <a class="hlink" href="#configure" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <p><code>/etc/kraken/panel.env</code> is an ordinary systemd <code>EnvironmentFile</code>, so anything in
 the <a href="/wiki/configure/panel/">Panel configuration reference</a> works here. What the
 installer writes:</p>

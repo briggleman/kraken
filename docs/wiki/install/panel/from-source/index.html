@@ -146,10 +146,7 @@ empty, so <code>make build-go</code> on its own produces a Panel that serves a &
 built&quot; page and little else. Run <code>make build</code>, or <code>make build-web</code> once and then
 iterate with <code>make build-go</code>.</p>
 </div>
-</aside>
-
-
-<p>Without <code>make</code> (Windows, say), the recipes are one-line shell blocks and can be
+</aside><p>Without <code>make</code> (Windows, say), the recipes are one-line shell blocks and can be
 run directly:</p>
 <div class="cmd" data-lang="sh"><button class="cmd-copy" type="button" data-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>copy</span></button><pre><code>npm --prefix web ci
 npm --prefix web run build
@@ -175,10 +172,7 @@ node, user and audit row disappears when the process exits. An install left in
 that state is a demo, whatever it looks like on screen. Set
 <code>KRAKEN_DATABASE_URL</code>, or configure the datastore in the first-run wizard.</p>
 </div>
-</aside>
-
-
-<p>On a fresh database the dev bootstrap login is <code>admin</code> / <code>admin</code>, overridable
+</aside><p>On a fresh database the dev bootstrap login is <code>admin</code> / <code>admin</code>, overridable
 with <code>KRAKEN_BOOTSTRAP_ADMIN_USER</code> and <code>KRAKEN_BOOTSTRAP_ADMIN_PASSWORD</code>.</p>
 <h2 id="agent-updates-from-a-source-build">Agent updates from a source build <a class="hlink" href="#agent-updates-from-a-source-build" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <p>The Panel pushes Agent upgrades by streaming a binary it carries inside itself.

@@ -156,10 +156,7 @@ nothing; the next <code>make wiki</code> overwrites it. A <code>KRAKEN_*</code> 
 comment on the Go side fails the build rather than appearing here with a blank
 description.</p>
 </div>
-</aside>
-
-
-<h3 id="core">core <a class="hlink" href="#core" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</aside><h3 id="core">core <a class="hlink" href="#core" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
@@ -169,42 +166,32 @@ description.</p>
 <tr><td><code>KRAKEN_CONFIG_FILE</code><span class="def">default <b>&lt;stateDir&gt;/panel.json</b></span></td><td>ConfigFile is the path to the JSON file holding UI-entered settings that must live outside the database (currently just the database_url).</td></tr>
 <tr><td><code>KRAKEN_SESSION_TTL</code><span class="def">default <b>24h</b></span></td><td>SessionTTL is how long an authenticated session remains valid.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="bootstrap-admin">bootstrap admin <a class="hlink" href="#bootstrap-admin" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="bootstrap-admin">bootstrap admin <a class="hlink" href="#bootstrap-admin" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_BOOTSTRAP_ADMIN_USER</code><span class="def">default <b>admin</b></span></td><td>Bootstrap admin — created on first start if no users exist. If the password is left empty a strong random one is generated and logged once at startup, so there is no weak default credential.</td></tr>
 <tr><td><code>KRAKEN_BOOTSTRAP_ADMIN_PASSWORD</code><span class="def">default <span class="nil">unset</span></span></td><td>Bootstrap admin — created on first start if no users exist. If the password is left empty a strong random one is generated and logged once at startup, so there is no weak default credential.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="browser-origins">browser origins <a class="hlink" href="#browser-origins" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="browser-origins">browser origins <a class="hlink" href="#browser-origins" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_ALLOWED_ORIGINS</code><span class="def">default <span class="nil">unset</span></span></td><td>AllowedOrigins is the WebSocket Origin allowlist (host[:port] patterns, &quot;*&quot; wildcards allowed). Empty falls back to localhost dev origins. Same-origin requests are always permitted regardless of this list.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="publicurl">publicurl <a class="hlink" href="#publicurl" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="publicurl">publicurl <a class="hlink" href="#publicurl" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_PUBLIC_URL</code><span class="def">default <span class="nil">unset</span></span></td><td>PublicURL is the address people reach this Panel at, such as <code>https://panel.example.com</code> (an optional path prefix is allowed; no query string or fragment). It is the only source for the links the Panel writes into email, such as an account invite: the request&#39;s Host header is never used for that, because behind a proxy it is whatever the caller sent, and a password-setting link built from it would point wherever an attacker chose. Unset leaves the UI field editable and stored in the database; set, it wins and locks that field. A value that is not an absolute http:// or https:// address stops the Panel at startup. An <code>http://</code> address works but the link&#39;s token then travels in the clear, and the UI says so.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="first-run-setup">first-run setup <a class="hlink" href="#first-run-setup" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="first-run-setup">first-run setup <a class="hlink" href="#first-run-setup" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_SETUP_ALLOWED_CIDRS</code><span class="def">default <span class="nil">unset</span></span></td><td>SetupAllowedCIDRs restricts the /setup/* API surface (first-run wizard, datastore configuration, local enrollment) to requests whose real TCP peer falls inside one of these CIDRs (single IPs allowed too). Defaults to loopback + private ranges (RFC 1918, link-local, IPv6 ULA) so setup is never drivable from the public internet, even with valid credentials.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="content-security-policy">content security policy <a class="hlink" href="#content-security-policy" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="content-security-policy">content security policy <a class="hlink" href="#content-security-policy" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
@@ -212,9 +199,7 @@ description.</p>
 <tr><td><code>KRAKEN_CSP_SCRIPT_SRC</code><span class="def">default <span class="nil">unset</span></span></td><td>CSPScriptSrc and CSPConnectSrc are extra sources appended to those directives. The shipped policy is same-origin only; a Panel fronted by a CDN that injects a script (Cloudflare Web Analytics, for one) needs its host allowed here rather than in the default everyone else inherits.</td></tr>
 <tr><td><code>KRAKEN_CSP_CONNECT_SRC</code><span class="def">default <span class="nil">unset</span></span></td><td>CSPScriptSrc and CSPConnectSrc are extra sources appended to those directives. The shipped policy is same-origin only; a Panel fronted by a CDN that injects a script (Cloudflare Web Analytics, for one) needs its host allowed here rather than in the default everyone else inherits.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="panel-agent-mtls">panel → agent mTLS <a class="hlink" href="#panel-agent-mtls" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="panel-agent-mtls">panel → agent mTLS <a class="hlink" href="#panel-agent-mtls" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
@@ -222,119 +207,90 @@ description.</p>
 <tr><td><code>KRAKEN_TLS_KEY</code><span class="def">default <span class="nil">unset</span></span></td><td>Mutual-TLS for Panel→Agent gRPC. When all three are set the Panel dials Agents over mTLS; otherwise it falls back to an insecure connection (dev).</td></tr>
 <tr><td><code>KRAKEN_TLS_CA</code><span class="def">default <span class="nil">unset</span></span></td><td>Mutual-TLS for Panel→Agent gRPC. When all three are set the Panel dials Agents over mTLS; otherwise it falls back to an insecure connection (dev).</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="certificate-authority">certificate authority <a class="hlink" href="#certificate-authority" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="certificate-authority">certificate authority <a class="hlink" href="#certificate-authority" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_CA_CERT</code><span class="def">default <span class="nil">unset</span></span></td><td>CA signing material. When set, the Panel acts as the certificate authority for Agent enrollment: it issues short-lived Agent certs in response to a one-time bootstrap token. Usually CACert == TLSCA.</td></tr>
 <tr><td><code>KRAKEN_CA_KEY</code><span class="def">default <span class="nil">unset</span></span></td><td>CA signing material. When set, the Panel acts as the certificate authority for Agent enrollment: it issues short-lived Agent certs in response to a one-time bootstrap token. Usually CACert == TLSCA.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="quickstart-single-host">quickstart (single host) <a class="hlink" href="#quickstart-single-host" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="quickstart-single-host">quickstart (single host) <a class="hlink" href="#quickstart-single-host" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_LOCAL_AGENT_ADDR</code><span class="def">default <b>127.0.0.1:9090</b></span></td><td>LocalAgentAddr is the gRPC address of the co-located Agent used by quickstart.</td></tr>
 <tr><td><code>KRAKEN_QUICKSTART</code><span class="def">default <b>true in dev, false otherwise</b></span></td><td>Quickstart defaults on in dev; override explicitly with KRAKEN_QUICKSTART.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="state-on-disk">state on disk <a class="hlink" href="#state-on-disk" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="state-on-disk">state on disk <a class="hlink" href="#state-on-disk" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_STATE_DIR</code><span class="def">default <b>data</b></span></td><td>KRAKEN_STATE_DIR groups all Panel-owned state (config file, secrets key, generated CA) under one directory so a systemd unit or a container just needs to point at /var/lib/kraken. Legacy default is &quot;data&quot; (cwd-relative) so existing dev setups keep working unchanged.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="secrets-at-rest">secrets at rest <a class="hlink" href="#secrets-at-rest" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="secrets-at-rest">secrets at rest <a class="hlink" href="#secrets-at-rest" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_SECRETS_KEY</code><span class="def">default <span class="nil">unset</span></span></td><td>ResolveSecretsKey returns the 32-byte master key used to encrypt at-rest DB secrets. Precedence: KRAKEN_SECRETS_KEY (base64) → the config file → a freshly generated key persisted to the config file. fromEnv reports the first case.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="reverse-tunnel">reverse tunnel <a class="hlink" href="#reverse-tunnel" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="reverse-tunnel">reverse tunnel <a class="hlink" href="#reverse-tunnel" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_TUNNEL_ADDR</code><span class="def">default <b>:9443</b></span></td><td>TunnelAddr is the listen address for the reverse-tunnel listener that tunnel-mode Agents dial into (mTLS only; see docs/design/reverse-connections.md). Default &quot;:9443&quot;; set KRAKEN_TUNNEL_ADDR=off to disable the listener entirely. The listener also requires CA signing material — with no CA there is nothing to authenticate agents against, so it stays off.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="sftp-proxy-tunnel-nodes">sftp proxy (tunnel nodes) <a class="hlink" href="#sftp-proxy-tunnel-nodes" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="sftp-proxy-tunnel-nodes">sftp proxy (tunnel nodes) <a class="hlink" href="#sftp-proxy-tunnel-nodes" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_SFTP_PROXY</code><span class="def">default <b>on</b></span></td><td>SFTPProxyHost is the host part of the Panel-side SFTP proxy endpoints for tunnel-mode nodes. Each tunneled node gets its own port (raw SSH carries no routing header a pass-through proxy could read), allocated upward from SFTPProxyBasePort and persisted on the node record. Default base 2222 — :2022 collides with a co-located Agent&#39;s own SFTP server. Set KRAKEN_SFTP_PROXY=off to disable the proxy.</td></tr>
 <tr><td><code>KRAKEN_SFTP_PROXY_BASE_PORT</code><span class="def">default <b>2222</b></span></td><td>SFTPProxyHost is the host part of the Panel-side SFTP proxy endpoints for tunnel-mode nodes. Each tunneled node gets its own port (raw SSH carries no routing header a pass-through proxy could read), allocated upward from SFTPProxyBasePort and persisted on the node record. Default base 2222 — :2022 collides with a co-located Agent&#39;s own SFTP server. Set KRAKEN_SFTP_PROXY=off to disable the proxy.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="behind-a-reverse-proxy">behind a reverse proxy <a class="hlink" href="#behind-a-reverse-proxy" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="behind-a-reverse-proxy">behind a reverse proxy <a class="hlink" href="#behind-a-reverse-proxy" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_TRUSTED_PROXIES</code><span class="def">default <span class="nil">unset</span></span></td><td>TrustedProxies lists the CIDRs (bare IPs allowed) of reverse proxies whose forwarding headers the Panel may believe. EMPTY BY DEFAULT: with no trusted set, <code>X-Forwarded-For</code> is attacker-supplied and the Panel uses the real TCP peer for everything. Set it when the Panel sits behind Caddy/nginx/Traefik or a Cloudflare Tunnel — otherwise every request looks like it came from the proxy, which collapses the per-IP rate limiters into one shared bucket and files every audit row under the proxy&#39;s address. See clientIP in internal/panel/api.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="rate-limits">rate limits <a class="hlink" href="#rate-limits" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="rate-limits">rate limits <a class="hlink" href="#rate-limits" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_RATE_LIMITS</code><span class="def">default <b>all</b></span></td><td>RateLimits selects which limiters run: &quot;all&quot; (the default; &quot;on&quot; is the historical alias), &quot;login&quot; for the login-side limiters only, &quot;downloads&quot; for the token-redemption limiters only (file downloads, invites, share links), or &quot;off&quot; for neither — each logged loudly at startup when it is not &quot;all&quot;. The switch is split because the two surfaces fail differently: behind a NAT that erases the client address the per-IP login bucket is shared by the whole internet and an operator may want it out of the way, while the redemption limiter is still worth having. An unrecognized value is a startup error.</td></tr>
 <tr><td><code>KRAKEN_RATE_LIMIT_IP_SKIP</code><span class="def">default <span class="nil">unset</span></span></td><td>RateLimitIPSkip lists the CIDRs (bare IPs allowed) whose resolved client address is EXEMPT from the per-IP limiters. It exists for one situation: a NAT that rewrites every source address to one gateway — Docker Desktop&#39;s 192.168.65.1 is the case that prompted it — where the per-IP bucket is not a limit on anybody in particular and locks the whole internet out together. Exempting that address leaves the per-username login limiter, which needs no IP at all, doing the real work. Empty by default, and not a substitute for naming a real proxy in KRAKEN_TRUSTED_PROXIES.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="logging">logging <a class="hlink" href="#logging" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="logging">logging <a class="hlink" href="#logging" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_LOG_LEVEL</code><span class="def">default <b>info</b></span></td><td>LogLevel is the Panel&#39;s slog level: debug, info (default), warn, error. Several diagnostics — a rejected download token, for one — are Debug on purpose, because they are writable by an unauthenticated caller; this is how an operator turns them on when actually diagnosing something.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="audit-log">audit log <a class="hlink" href="#audit-log" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="audit-log">audit log <a class="hlink" href="#audit-log" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_AUDIT_RETENTION_DAYS</code><span class="def">default <b>90</b></span></td><td>AuditRetentionDays is how many days of audit log the Panel keeps. A daily job deletes entries older than the window in batches, shortly after startup and every 24 hours after that, and the console reads this number rather than promising a window nothing enforced. Set it to 0 to keep every entry forever — the right answer when an external log shipper or a compliance rule owns the retention instead. Must be a whole, non-negative number of days; anything else stops the Panel at startup rather than quietly pruning on a schedule nobody chose.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="steam-build-check">steam build check <a class="hlink" href="#steam-build-check" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="steam-build-check">steam build check <a class="hlink" href="#steam-build-check" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_UPDATE_CHECK_INTERVAL</code><span class="def">default <b>24h</b></span></td><td>UpdateCheckInterval is how often the Panel checks every server&#39;s Steam build against the build Steam has on its branch: one SteamCMD session per game image and platform, on a node that hosts it, plus a read of each server&#39;s appmanifest. The first pass runs about five minutes after startup, and every wait is varied by up to 10% either way. A Go duration (&quot;24h&quot;, &quot;6h&quot;, &quot;90m&quot;); 0 turns the timer off, leaving the check to run on demand and after each install. A negative or unparseable value stops the Panel at startup.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="push-alerts">push alerts <a class="hlink" href="#push-alerts" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="push-alerts">push alerts <a class="hlink" href="#push-alerts" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_PUSH_RELAY_URL</code><span class="def">default <span class="nil">unset</span></span></td><td>PushRelayURL is the Kraken push relay the Panel hands encrypted alerts to for the iOS companion: the base URL, to which the Panel adds <code>/v1/push</code>. Unset or empty turns push alerts off, which is the default. The relay is the one part of Kraken that talks to a service outside your network, so it is opt-in, and a Panel without it loses alerts and nothing else. The relay only ever sees ciphertext sealed to each device&#39;s own key and the device&#39;s APNs token. When set it must be an absolute <code>http://</code> or <code>https://</code> URL, or the Panel refuses to start.</td></tr>
 <tr><td><code>KRAKEN_PUSH_RELAY_TOKEN</code><span class="def">default <span class="nil">unset</span></span></td><td>PushRelayToken is sent to the relay as <code>Authorization: Bearer &lt;token&gt;</code> on every request, for a relay that asks Panels to identify themselves beyond their install id. Optional; when unset no Authorization header is sent at all. It is a secret and never appears in a log line.</td></tr>
 </tbody>
-</table></div>
-
-<h3 id="ios-password-autofill">ios password autofill <a class="hlink" href="#ios-password-autofill" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
+</table></div><h3 id="ios-password-autofill">ios password autofill <a class="hlink" href="#ios-password-autofill" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="tbl"><table class="envs">
 <thead><tr><th>variable</th><th>what it does</th></tr></thead>
 <tbody>
 <tr><td><code>KRAKEN_APPLE_APP_IDS</code><span class="def">default <span class="nil">unset</span></span></td><td>AppleAppIDs are the iOS apps allowed to offer this Panel&#39;s saved passwords, as <code>&lt;Team ID&gt;.&lt;bundle id&gt;</code> entries separated by commas (the companion is <code>HGMD87Q9KP.com.briggleman.kraken-companion</code>). When set, the Panel serves <code>/.well-known/apple-app-site-association</code> naming them under <code>webcredentials</code>, so an app whose Associated Domains entitlement lists <code>webcredentials:&lt;this Panel&#39;s host&gt;</code> can fill its username and password from the iCloud Keychain. Unset serves nothing there (a 404), which is the default. An entry that is not a ten-character Team ID, a dot and a bundle id stops the Panel at startup.</td></tr>
 </tbody>
-</table></div>
-
-
-<h2 id="reading-the-defaults">Reading the defaults <a class="hlink" href="#reading-the-defaults" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</table></div><h2 id="reading-the-defaults">Reading the defaults <a class="hlink" href="#reading-the-defaults" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <ul>
 <li>An <strong>unset</strong> default means empty, and the description says what empty selects.
 Sometimes that is not &quot;nothing&quot;: an empty <code>KRAKEN_DATABASE_URL</code> selects the

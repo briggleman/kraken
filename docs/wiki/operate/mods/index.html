@@ -154,7 +154,10 @@ the server, not on the spec, so two servers from one spec can differ.</p>
 <figure class="shot">
 <a href="/wiki/assets/shots/deploy-bepinex.webp"><img src="/wiki/assets/shots/deploy-bepinex.webp" alt="the deploy sheet for Valheim, a BepInEx-compatible spec, with the mod-loader toggle switched on under operations" width="1440" height="900" loading="lazy" decoding="async" /></a>
 <figcaption>the deploy sheet for Valheim, a BepInEx-compatible spec, with the mod-loader toggle switched on under operations</figcaption>
-</figure><h2 id="what-branches-and-where">What branches, and where <a class="hlink" href="#what-branches-and-where" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</figure>
+
+
+<h2 id="what-branches-and-where">What branches, and where <a class="hlink" href="#what-branches-and-where" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <p><strong>Install.</strong> The Panel builds the install script by concatenating the spec&#39;s
 ordinary install script with the BepInEx overlay: <code>\n</code> between them on Linux,
 <code>&amp;</code> on a Windows node, since a <code>windows-native</code> script is a <code>cmd</code> chain. The
@@ -204,7 +207,10 @@ version, so two servers created a month apart can land on different loader
 builds. If you care about that, reinstall them together, or fork the spec and
 pin the URL.</p>
 </div>
-</aside><p>BepInEx under Wine is not validated. A <code>linux-wine</code> placement of a modded
+</aside>
+
+
+<p>BepInEx under Wine is not validated. A <code>linux-wine</code> placement of a modded
 Windows game may work and may not; the bundled Windows-only spec that uses
 BepInEx targets a Windows node.</p>
     </article>

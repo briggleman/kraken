@@ -210,7 +210,10 @@ Panel&#39;s logs when NAT is in the path.</p>
 stop matching when the Agent binary is renamed or replaced, which a self-update
 does by design.</p>
 </div>
-</aside><div class="cmd" data-lang="powershell"><button class="cmd-copy" type="button" data-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>copy</span></button><pre><code># windows, elevated
+</aside>
+
+
+<div class="cmd" data-lang="powershell"><button class="cmd-copy" type="button" data-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>copy</span></button><pre><code># windows, elevated
 New-NetFirewallRule -DisplayName &quot;kraken-agent ports (TCP 9090 + 2022)&quot; `
   -Direction Inbound -Action Allow -Protocol TCP -LocalPort 9090,2022</code></pre></div>
 <div class="cmd" data-lang="sh"><button class="cmd-copy" type="button" data-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>copy</span></button><pre><code># linux — ufw
@@ -252,7 +255,10 @@ range when you register the node and the whole class of confusion goes away.</p>
 <figure class="shot">
 <a href="/wiki/assets/shots/node-port-pool.webp"><img src="/wiki/assets/shots/node-port-pool.webp" alt="reef-01's node settings: the schedulable memory and the game-port pool the scheduler allocates from. Each server card on the fleet view shows the port it drew from that pool, :27000 and :27002 on this node." width="1440" height="810" loading="lazy" decoding="async" /></a>
 <figcaption>reef-01's node settings: the schedulable memory and the game-port pool the scheduler allocates from. Each server card on the fleet view shows the port it drew from that pool, :27000 and :27002 on this node.</figcaption>
-</figure><h2 id="transparent-networking-for-windows-game-servers">Transparent networking for Windows game servers <a class="hlink" href="#transparent-networking-for-windows-game-servers" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</figure>
+
+
+<h2 id="transparent-networking-for-windows-game-servers">Transparent networking for Windows game servers <a class="hlink" href="#transparent-networking-for-windows-game-servers" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <p>By default a Windows node runs every game container behind Windows NAT, with
 the container&#39;s ports published on the node&#39;s address. That&#39;s fine for most
 games, but not for one that opens <strong>extra UDP ports for player sessions</strong> on
@@ -311,7 +317,10 @@ address moves. If the same machine also runs a Linux node under WSL, give WSL it
 own network card in <strong>bridged</strong> mode before you switch, or the Linux node goes
 offline.</p>
 </div>
-</aside><p>To go back, set container network to nat. Servers return behind NAT on their
+</aside>
+
+
+<p>To go back, set container network to nat. Servers return behind NAT on their
 next start. Remove the network yourself (<code>docker network rm</code>) once nothing uses
 it, and expect the same one-minute drop.</p>
     </article>

@@ -175,7 +175,10 @@ derived from anything and there is no recovery path: back it up somewhere that
 survives the host, and keep it out of the compose file. Encryption at rest is
 AES-256-GCM; nothing infrastructural is persisted in the clear.</p>
 </div>
-</aside><h2 id="the-stack-service-by-service">The stack, service by service <a class="hlink" href="#the-stack-service-by-service" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</aside>
+
+
+<h2 id="the-stack-service-by-service">The stack, service by service <a class="hlink" href="#the-stack-service-by-service" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <h3 id="postgres">postgres <a class="hlink" href="#postgres" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="cmd spec-code" data-lang="yaml"><button class="cmd-copy" type="button" data-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>copy</span></button><pre><span class="l"><b>postgres</b><span class="p">:</span></span><span class="l">  <b>image</b><span class="p">:</span> <i>postgres:17-alpine</i></span><span class="l">  <b>environment</b><span class="p">:</span></span><span class="l">    <b>POSTGRES_USER</b><span class="p">:</span> <i>kraken</i></span><span class="l">    <b>POSTGRES_PASSWORD</b><span class="p">:</span> <i>kraken</i></span><span class="l">    <b>POSTGRES_DB</b><span class="p">:</span> <i>kraken</i></span><span class="l">  <b>ports</b><span class="p">:</span></span><span class="l">    <span class="p">-</span> <b>"127.0.0.1</b><span class="p">:</span><i>5432:5432"</i></span><span class="l">  <b>volumes</b><span class="p">:</span></span><span class="l">    <span class="p">-</span> <b>pgdata</b><span class="p">:</span><i>/var/lib/postgresql/data</i></span></pre></div>
 <p>Postgres is the source of truth: fleet state, users, sessions and the audit log
@@ -193,7 +196,10 @@ you a login screen that will not accept anything.</p>
 when it initialises an empty data directory, so afterwards you are changing the
 password inside a running database, not in compose.</p>
 </div>
-</aside><p>The <code>pgdata</code> volume is the fleet. Back it up alongside <code>KRAKEN_SECRETS_KEY</code>; one
+</aside>
+
+
+<p>The <code>pgdata</code> volume is the fleet. Back it up alongside <code>KRAKEN_SECRETS_KEY</code>; one
 without the other is not a restore.</p>
 <h3 id="panel">panel <a class="hlink" href="#panel" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h3>
 <div class="cmd spec-code" data-lang="yaml"><button class="cmd-copy" type="button" data-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>copy</span></button><pre><span class="l"><b>panel</b><span class="p">:</span></span><span class="l">  <b>image</b><span class="p">:</span> <i>${KRAKEN_PANEL_IMAGE:-ghcr.io/briggleman/kraken-panel:latest}</i></span><span class="l">  <b>depends_on</b><span class="p">:</span></span><span class="l">    <b>postgres</b><span class="p">:</span> <i>{ condition: service_healthy }</i></span><span class="l">  <b>network_mode</b><span class="p">:</span> <i>host</i></span><span class="l">  <b>environment</b><span class="p">:</span></span><span class="l">    <b>KRAKEN_ENV</b><span class="p">:</span> <i>prod</i></span><span class="l">    <b>KRAKEN_HTTP_ADDR</b><span class="p">:</span> <i>:${KRAKEN_HTTP_PORT:-8080}</i></span><span class="l">    <b>KRAKEN_DATABASE_URL</b><span class="p">:</span> <i>postgres://kraken:kraken@127.0.0.1:5432/kraken?sslmode=disable</i></span><span class="l">    <b>KRAKEN_STATE_DIR</b><span class="p">:</span> <i>/var/lib/kraken</i></span><span class="l">    <b>KRAKEN_SECRETS_KEY</b><span class="p">:</span> <i>${KRAKEN_SECRETS_KEY:?…}</i></span><span class="l">  <b>volumes</b><span class="p">:</span></span><span class="l">    <span class="p">-</span> <b>panel-state</b><span class="p">:</span><i>/var/lib/kraken</i></span></pre></div>
@@ -233,7 +239,10 @@ past it before you read it, the recovery is to wipe the database and start
 again. So read it now, sign in, and let the UI walk you through the change it
 forces on first login.</p>
 </div>
-</aside><h2 id="origins-and-the-setup-surface">Origins and the setup surface <a class="hlink" href="#origins-and-the-setup-surface" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</aside>
+
+
+<h2 id="origins-and-the-setup-surface">Origins and the setup surface <a class="hlink" href="#origins-and-the-setup-surface" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <div class="cmd" data-lang="sh"><button class="cmd-copy" type="button" data-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>copy</span></button><pre><code>KRAKEN_ALLOWED_ORIGINS=https://kraken.example.com</code></pre></div>
 <p>The WebSocket origin allowlist. Same-origin requests are always permitted, so a
 Panel reached directly at <code>http://host:8080</code> needs nothing here. Set it the
@@ -284,19 +293,28 @@ once, and the node side has nothing to say about why.</p>
 Cloudflare will pass through, so give it its own DNS name or address and point
 Agents straight at it with <code>--tunnel-addr</code>.</p>
 </div>
-</aside><h2 id="bring-it-up">Bring it up <a class="hlink" href="#bring-it-up" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</aside>
+
+
+<h2 id="bring-it-up">Bring it up <a class="hlink" href="#bring-it-up" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <div class="cmd" data-lang="sh"><button class="cmd-copy" type="button" data-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><span>copy</span></button><pre><code>docker compose --env-file deploy/.env -f deploy/docker-compose.full.yml up -d
 docker compose --env-file deploy/.env -f deploy/docker-compose.full.yml ps</code></pre></div>
 <p>Then open <code>http://&lt;host&gt;:8080</code> and sign in as the bootstrap admin.</p>
 <figure class="shot">
 <a href="/wiki/assets/shots/signin.webp"><img src="/wiki/assets/shots/signin.webp" alt="the sign-in screen with the bootstrap admin username filled in" width="1440" height="900" loading="lazy" decoding="async" /></a>
 <figcaption>the sign-in screen with the bootstrap admin username filled in</figcaption>
-</figure><p>The UI forces a password change on first login. Do it: the one you typed is
+</figure>
+
+
+<p>The UI forces a password change on first login. Do it: the one you typed is
 sitting in a log file.</p>
 <figure class="shot">
 <a href="/wiki/assets/shots/fleet-empty.webp"><img src="/wiki/assets/shots/fleet-empty.webp" alt="the fleet view right after the first sign-in: no nodes, no servers, and Add node in the top bar" width="1440" height="700" loading="lazy" decoding="async" /></a>
 <figcaption>the fleet view right after the first sign-in: no nodes, no servers, and Add node in the top bar</figcaption>
-</figure><p>From here:</p>
+</figure>
+
+
+<p>From here:</p>
 <ol>
 <li><strong><a href="/wiki/install/agent/">Install an Agent</a></strong> on each host that will run
 games, this one included if you kept the compose <code>agent</code> service — in which

@@ -209,7 +209,10 @@ having done nothing at all and said nothing about it. It has to go through
 <code>powershell -NoProfile -NonInteractive -EncodedCommand &lt;UTF-16LE base64&gt;</code>, which
 carries no quotes. Put the decoded command in a comment beside it.</p>
 </div>
-</aside><h2 id="windows-nat-and-games-that-open-their-own-ports">Windows NAT and games that open their own ports <a class="hlink" href="#windows-nat-and-games-that-open-their-own-ports" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</aside>
+
+
+<h2 id="windows-nat-and-games-that-open-their-own-ports">Windows NAT and games that open their own ports <a class="hlink" href="#windows-nat-and-games-that-open-their-own-ports" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <p>Behind Windows container NAT, only the ports a spec declares are published. A
 game that opens another UDP port at run time is a problem here. Enshrouded does
 this, for Steam-networking session traffic. Players connect, then sit on the

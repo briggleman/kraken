@@ -263,7 +263,10 @@ install tree.</p>
 <code>pending</code> until the Agent has written it, then <code>ready</code> or <code>failed</code>. The capture
 job itself runs under a two-hour ceiling.</p>
 </div>
-</aside><h2 id="retention-five-and-it-is-not-a-setting">Retention: five, and it is not a setting <a class="hlink" href="#retention-five-and-it-is-not-a-setting" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</aside>
+
+
+<h2 id="retention-five-and-it-is-not-a-setting">Retention: five, and it is not a setting <a class="hlink" href="#retention-five-and-it-is-not-a-setting" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <p>The Agent keeps the <strong>five most recent</strong> archives per server and prunes after
 every successful capture. Eviction removes the archive from the node <strong>and from
 its mirror</strong>, so the off-node copy does not quietly become an unbounded
@@ -277,7 +280,10 @@ control and let your own tooling keep what it wants; the mirror copy is a
 <figure class="shot">
 <a href="/wiki/assets/shots/backups.webp"><img src="/wiki/assets/shots/backups.webp" alt="the backups section of a server drill-in: three archives, one expanded to show what was captured and the archive name, the keep-5 footer and the node's mirror target" width="590" height="301" loading="lazy" decoding="async" /></a>
 <figcaption>the backups section of a server drill-in: three archives, one expanded to show what was captured and the archive name, the keep-5 footer and the node's mirror target</figcaption>
-</figure><h2 id="restoring">Restoring <a class="hlink" href="#restoring" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
+</figure>
+
+
+<h2 id="restoring">Restoring <a class="hlink" href="#restoring" aria-label="link to this section"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></a></h2>
 <p><strong>Stop the server first.</strong> The Panel refuses a restore unless the server is
 already in <code>offline</code>, <code>crashed</code> or <code>install_failed</code>, and answers <code>409</code> naming
 the current state otherwise. It will not stop a running game on your behalf.</p>

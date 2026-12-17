@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.71.2](https://github.com/briggleman/kraken/compare/v0.71.1...v0.71.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** patch go 1.26.12 and pkg/sftp, refresh dependencies ([#487](https://github.com/briggleman/kraken/issues/487)) ([3deaeb9](https://github.com/briggleman/kraken/commit/3deaeb9a7db093e1b49ef710a6718bfe89053257))
+
 ## [0.71.1](https://github.com/briggleman/kraken/compare/v0.71.0...v0.71.1) (2026-11-19)
 
 

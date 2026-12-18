@@ -103,8 +103,11 @@ type DockerRuntime struct {
 	// The node's transparent network for game containers (#426); see transparent.go.
 	transparent transparentNet
 	networks    networkOps // nil: d.cli
-	addrCache   addrCache  // transparent containers' exec-read addresses
-	sftpPort    int32      // port the Agent's SFTP server bound (0 = SFTP off); reported in NodeInfo
+	// waitRetryDelay overrides the watchdog's pause before re-issuing a broken
+	// wait (monitor.go). Zero: the default. Set by tests only.
+	waitRetryDelay time.Duration
+	addrCache      addrCache // transparent containers' exec-read addresses
+	sftpPort       int32     // port the Agent's SFTP server bound (0 = SFTP off); reported in NodeInfo
 
 	mu    sync.Mutex
 	specs map[string]*agentpb.ServerSpec // serverID → runtime spec

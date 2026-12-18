@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.71.3](https://github.com/briggleman/kraken/compare/v0.71.2...v0.71.3) (2026-12-18)
+
+
+### Bug Fixes
+
+* **agent:** stop the crash watchdog reporting a dead server as running ([#493](https://github.com/briggleman/kraken/issues/493)) ([07ac21d](https://github.com/briggleman/kraken/commit/07ac21d3ab08c05773570c18cce8dbd87fc15d36))
+
 ## [0.71.2](https://github.com/briggleman/kraken/compare/v0.71.1...v0.71.2) (2026-12-17)
 
 

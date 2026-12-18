@@ -201,6 +201,23 @@ func (d *DockerRuntime) stopMonitor(serverID string) {
 	d.setRoster(serverID, nil)
 }
 
+// forgetMonitor removes a watchdog that can no longer watch, so Status stops
+// reading its last state and inspects the container instead. Only the watchdog
+// still installed for the server is removed: one that a newer start has already
+// replaced leaves the replacement alone.
+func (d *DockerRuntime) forgetMonitor(m *monitor) {
+	d.monMu.Lock()
+	installed := d.monitors[m.serverID] == m
+	if installed {
+		delete(d.monitors, m.serverID)
+	}
+	d.monMu.Unlock()
+	if installed {
+		m.cancel()
+		d.setRoster(m.serverID, nil)
+	}
+}
+
 // markExpectedDown tells a server's watchdog that the next exit is an operator
 // action (stop/kill/restart), not a crash.
 func (d *DockerRuntime) markExpectedDown(serverID string) {
@@ -297,13 +314,16 @@ func (m *monitor) run(since time.Time) {
 			go m.d.followRoster(m.ctx, m.serverID, m.roster, since)
 		}
 
-		code, err := m.d.waitExit(m.ctx, m.serverID)
+		code, known, err := m.awaitExit()
 		if m.ctx.Err() != nil {
 			return // monitor cancelled (server removed or superseded by a new start)
 		}
 		if err != nil {
-			// Couldn't observe the exit; leave the last state and stop watching.
-			slog.Warn("watchdog: wait failed", "server", m.serverID, "err", err)
+			// The exit can no longer be observed, so this watchdog must stop
+			// answering for the server: Status goes back to asking Docker, and
+			// the next adoption re-arms a watchdog if the container is running.
+			slog.Warn("watchdog: lost sight of the container — no longer watching it", "server", m.serverID, "err", err)
+			m.d.forgetMonitor(m)
 			return
 		}
 
@@ -311,7 +331,7 @@ func (m *monitor) run(since time.Time) {
 		// has one too, and a Status poll that arrives between here and the next
 		// start should report what actually happened.
 		m.mu.Lock()
-		m.exitCode, m.exitKnown = code, true
+		m.exitCode, m.exitKnown = code, known
 		intentional := m.expectedDown
 		m.mu.Unlock()
 		if intentional {
@@ -393,6 +413,71 @@ func (m *monitor) scanReady(since time.Time) {
 // Linux codes (0-255, or 128+signal) are small and read fine either way.
 func hexExit(code int64) string {
 	return fmt.Sprintf("0x%08X", uint32(code))
+}
+
+// waitRetries is how many times in a row the watchdog re-issues a wait that
+// broke while Docker still reports the container running, and waitRetryDelay is
+// the first pause between them (it doubles each time: about half a minute in
+// all). DockerRuntime.waitRetryDelay overrides the pause, so tests need not sleep.
+const (
+	waitRetries    = 5
+	waitRetryDelay = time.Second
+)
+
+// awaitExit blocks until the server's container has stopped and returns its
+// exit code (known=false when the container is gone and took the code with it).
+//
+// The wait is one long-lived request to the daemon, and it can break without
+// the container having exited the way a wait reports: the daemon restarts, the
+// host reboots, the pipe drops. A watchdog that stopped there, still holding
+// RUNNING, kept telling the Panel the server was up for as long as the Agent
+// lived — a dead server read as running, and the node band could only call it
+// missing. So a broken wait is settled by asking Docker directly:
+//
+//   - not running, or not there: the exit happened unseen. Report it, and the
+//     caller treats it like any other exit (a crash, unless a stop was asked for).
+//   - still running: the wait is re-issued, a bounded number of times. A daemon
+//     that has only just come back can list a container as running for a moment
+//     before it settles what survived.
+//   - Docker cannot say: the error is returned and the caller stops watching.
+func (m *monitor) awaitExit() (code int64, known bool, err error) {
+	delay := waitRetryDelay
+	if m.d.waitRetryDelay > 0 {
+		delay = m.d.waitRetryDelay
+	}
+	for attempt := 0; ; attempt++ {
+		code, werr := m.d.waitExit(m.ctx, m.serverID)
+		if werr == nil {
+			return code, true, nil
+		}
+		if m.ctx.Err() != nil {
+			return 0, false, m.ctx.Err()
+		}
+		info, ierr := inspectRetryOnce(m.ctx, m.d.containers, containerName(m.serverID), inspectRetryDelay)
+		switch {
+		case ierr != nil && isNotFound(ierr):
+			slog.Warn("watchdog: wait failed and the container is gone", "server", m.serverID, "err", werr)
+			return 0, false, nil
+		case ierr != nil:
+			return 0, false, fmt.Errorf("wait: %w; inspect: %w", werr, ierr)
+		case info.State == nil || !info.State.Running:
+			slog.Warn("watchdog: wait failed and the container has stopped", "server", m.serverID, "err", werr)
+			if info.State == nil {
+				return 0, false, nil
+			}
+			return int64(info.State.ExitCode), true, nil
+		}
+		if attempt >= waitRetries {
+			return 0, false, fmt.Errorf("wait kept failing while the container runs: %w", werr)
+		}
+		slog.Warn("watchdog: wait failed while the container is still running — waiting again", "server", m.serverID, "err", werr)
+		select {
+		case <-m.ctx.Done():
+			return 0, false, m.ctx.Err()
+		case <-time.After(delay):
+		}
+		delay *= 2
+	}
 }
 
 // waitExit blocks until the server's container is no longer running and returns

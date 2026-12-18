@@ -50,15 +50,30 @@ type watchdogContainers struct {
 	started  chan struct{} // one per ContainerStart, in order
 	startErr error         // what every ContainerStart fails with, when set
 	gone     atomic.Bool   // the container is not there at all
+
+	// A wait that breaks instead of reporting an exit (see awaitExit).
+	waitFails   atomic.Int32 // how many of the next waits fail at once
+	stoppedWith atomic.Int64 // when >= 0, the next inspect (only) finds the container exited with this code
+	unreachable atomic.Bool  // inspect fails the way a daemon that is down does
 }
 
 func newWatchdogContainers() *watchdogContainers {
-	return &watchdogContainers{exits: make(chan int64), started: make(chan struct{}, 16)}
+	f := &watchdogContainers{exits: make(chan int64), started: make(chan struct{}, 16)}
+	f.stoppedWith.Store(-1)
+	return f
 }
 
 func (f *watchdogContainers) ContainerInspect(_ context.Context, ref string) (container.InspectResponse, error) {
 	if f.gone.Load() {
 		return container.InspectResponse{}, errors.New("no such container: " + ref)
+	}
+	if f.unreachable.Load() {
+		return container.InspectResponse{}, errors.New("error during connect: the docker daemon is not running")
+	}
+	if code := f.stoppedWith.Swap(-1); code >= 0 {
+		return container.InspectResponse{
+			ID: "id-" + ref, Name: "/" + ref, State: &container.State{Status: container.StateExited, ExitCode: int(code)},
+		}, nil
 	}
 	return container.InspectResponse{
 		ID: "id-" + ref, Name: "/" + ref, State: &container.State{Running: true, Status: "running"},
@@ -67,6 +82,10 @@ func (f *watchdogContainers) ContainerInspect(_ context.Context, ref string) (co
 
 func (f *watchdogContainers) ContainerWait(ctx context.Context, _ string, _ container.WaitCondition) (<-chan container.WaitResponse, <-chan error) {
 	statusCh, errCh := make(chan container.WaitResponse, 1), make(chan error, 1)
+	if f.waitFails.Add(-1) >= 0 {
+		errCh <- errors.New("unexpected EOF")
+		return statusCh, errCh
+	}
 	go func() {
 		select {
 		case code := <-f.exits:
@@ -286,5 +305,120 @@ func TestWatchdogRestartCountWithoutWatchdog(t *testing.T) {
 	f.gone.Store(true)
 	if st := statusOf(t, d, serverID); st.WatchdogRestarts != 0 || st.LastWatchdogRestartUnixMs != 0 {
 		t.Errorf("no watchdog, no restarts: %+v", st)
+	}
+}
+
+// awaitNoMonitor polls until the server has no watchdog.
+func awaitNoMonitor(t *testing.T, d *DockerRuntime, serverID string) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		if _, watched := d.monitorState(serverID); !watched {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the watchdog is still installed")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+}
+
+// The wait on a container is one long request, and a Docker restart or a host
+// reboot breaks it without reporting an exit. Seen live on 2026-12-18: the
+// container was dead, the watchdog had stopped at the broken wait still holding
+// RUNNING, and the Panel showed a running server its node called missing. A
+// broken wait over a stopped container is the exit, seen late.
+func TestWatchdogBrokenWaitOverAStoppedContainerIsACrash(t *testing.T) {
+	const serverID = "watch-lost-1"
+	f := newWatchdogContainers()
+	f.waitFails.Store(1)
+	f.stoppedWith.Store(137)
+	d := newWatchdogRuntime(t, f, &agentpb.ServerSpec{ServerId: serverID})
+
+	d.startMonitor(serverID)
+	awaitState(t, d, serverID, agentpb.ServerState_SERVER_STATE_CRASHED)
+	if st := statusOf(t, d, serverID); !st.ExitCodeKnown || st.LastExitCode != 137 {
+		t.Errorf("status = %+v, want the exit code Docker recorded (137)", st)
+	}
+}
+
+// With restart_on_crash, that unseen exit is healed like a seen one.
+func TestWatchdogBrokenWaitOverAStoppedContainerRestartsIt(t *testing.T) {
+	const serverID = "watch-lost-2"
+	f := newWatchdogContainers()
+	f.waitFails.Store(1)
+	f.stoppedWith.Store(1)
+	d := newWatchdogRuntime(t, f, &agentpb.ServerSpec{ServerId: serverID, RestartOnCrash: true})
+	d.startMonitor(serverID)
+	f.awaitStart(t)
+	awaitRestarts(t, d, serverID, 1)
+}
+
+// A wait that breaks while the container is still running is re-issued, so the
+// server keeps its watchdog and the next real crash is still seen.
+func TestWatchdogBrokenWaitWhileRunningWaitsAgain(t *testing.T) {
+	const serverID = "watch-lost-3"
+	f := newWatchdogContainers()
+	f.waitFails.Store(2)
+	d := newWatchdogRuntime(t, f, &agentpb.ServerSpec{ServerId: serverID})
+	d.waitRetryDelay = time.Millisecond
+
+	d.startMonitor(serverID)
+	f.crash(t, 3)
+	awaitState(t, d, serverID, agentpb.ServerState_SERVER_STATE_CRASHED)
+	if st := statusOf(t, d, serverID); !st.ExitCodeKnown || st.LastExitCode != 3 {
+		t.Errorf("status = %+v, want exit code 3 from the wait that finally held", st)
+	}
+}
+
+// When Docker cannot say what happened, the watchdog stops answering for the
+// server instead of repeating its last state: Status asks Docker again, and
+// reports what Docker says once it can.
+func TestWatchdogBrokenWaitWithDockerUnreachableStopsAnswering(t *testing.T) {
+	const serverID = "watch-lost-4"
+	f := newWatchdogContainers()
+	f.waitFails.Store(1)
+	f.unreachable.Store(true)
+	d := newWatchdogRuntime(t, f, &agentpb.ServerSpec{ServerId: serverID})
+
+	d.startMonitor(serverID)
+	awaitNoMonitor(t, d, serverID)
+
+	f.unreachable.Store(false)
+	f.stoppedWith.Store(0)
+	if st := statusOf(t, d, serverID); st.State != agentpb.ServerState_SERVER_STATE_OFFLINE {
+		t.Errorf("state = %v, want OFFLINE: the container Docker now reports has exited", st.State)
+	}
+}
+
+// A wait that never holds while the container runs is given up on after a
+// bounded number of tries, and the watchdog is removed rather than left
+// holding a state it cannot check.
+func TestWatchdogBrokenWaitThatNeverHoldsIsGivenUp(t *testing.T) {
+	const serverID = "watch-lost-5"
+	f := newWatchdogContainers()
+	f.waitFails.Store(1 << 20)
+	d := newWatchdogRuntime(t, f, &agentpb.ServerSpec{ServerId: serverID})
+	d.waitRetryDelay = time.Millisecond
+
+	d.startMonitor(serverID)
+	awaitNoMonitor(t, d, serverID)
+}
+
+// forgetMonitor must not remove the watchdog a newer start installed.
+func TestForgetMonitorLeavesAReplacementAlone(t *testing.T) {
+	const serverID = "watch-lost-6"
+	f := newWatchdogContainers()
+	d := newWatchdogRuntime(t, f, &agentpb.ServerSpec{ServerId: serverID})
+
+	d.startMonitor(serverID)
+	d.monMu.Lock()
+	first := d.monitors[serverID]
+	d.monMu.Unlock()
+	d.startMonitor(serverID)
+
+	d.forgetMonitor(first)
+	if _, watched := d.monitorState(serverID); !watched {
+		t.Fatal("forgetting a superseded watchdog removed its replacement")
 	}
 }

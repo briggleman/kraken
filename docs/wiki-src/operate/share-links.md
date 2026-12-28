@@ -111,9 +111,11 @@ The spec decides how a player joins, so the share form names the right thing:
   machine name, is never shown; if that is all the node has, the link shows no
   address rather than your LAN.
 - **By invite code** (Windrose): the value of the setting the spec names. A
-  Windrose server whose invite code is left blank uses a code it generated
-  itself, which the Panel does not know, so its link shows the password only.
-  Set the code in the server's settings to share it.
+  Windrose server's invite code is a required setting, so the Panel always
+  holds the code a link shows. A server created before the code was required
+  shows the password only until a code is set, and does not start again without
+  one. To keep the code it generated, copy it from the console banner into the
+  server's settings.
 - **The join password** is the setting or variable the spec names as the one a
   player types. A spec cannot name an admin or RCON password there; the
   validator refuses it. For Enshrouded it is the **Friend** group's password.

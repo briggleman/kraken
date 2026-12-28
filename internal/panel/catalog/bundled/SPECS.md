@@ -336,9 +336,10 @@ join: { method: invite_code, code: InviteCode, password: Password, notes: "Playe
 - `notes:` is one optional line (160 characters at most) telling a player where
   the values go. Only write what you have seen in the game; leave it out when
   unsure.
-- A blank value is simply not shown. Windrose's `InviteCode` left blank means the
-  server generated its own code, which the Panel does not know, so its link then
-  shows the password only.
+- A blank value is simply not shown. When the game would make up its own value
+  for a blank one, mark the field `required: true` so the Panel always holds
+  what the link shows. Windrose's `InviteCode` is required for that reason: left
+  blank the server generates a code the Panel never learns.
 - Editing a bundled spec does not change specs already imported into a Panel.
   Push the block to a live Panel the same way as any other spec edit.
 

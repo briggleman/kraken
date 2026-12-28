@@ -115,6 +115,36 @@ func TestDragonwildsOwnerIdIsRequired(t *testing.T) {
 	}
 }
 
+// TestWindroseInviteCodeIsRequired pins #483. Windrose joins by invite code,
+// and a server started with the setting blank generates a code the Panel never
+// learns, so a share link could show only the password. The code the spec's
+// join block names must be a required setting.
+func TestWindroseInviteCodeIsRequired(t *testing.T) {
+	entries, err := Load()
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	var wr *spec.Spec
+	for _, e := range entries {
+		if e.Spec != nil && e.Spec.Slug == "windrose" {
+			wr = e.Spec
+		}
+	}
+	if wr == nil {
+		t.Fatal("bundled windrose spec not found")
+	}
+	if wr.Join == nil || wr.Join.Code == "" {
+		t.Fatal("windrose must name its invite code in the join block")
+	}
+	missing := wr.MissingRequiredSettings(wr.ResolveSettings(nil))
+	if len(missing) != 1 || missing[0].Key != wr.Join.Code {
+		t.Fatalf("a fresh windrose server must be missing exactly %s, got %+v", wr.Join.Code, missing)
+	}
+	if missing[0].Label == "" {
+		t.Fatal("the invite code needs a label: it is what the refusal message names")
+	}
+}
+
 // TestWindrosePlayerQueryMatchesTheWatcher runs the lines the Windrose spec's
 // player-watch.ps1 prints (as captured on windrose-01, 2026-11-18, plus the
 // edge cases it handles) through the spec's own query regexes, so a change to

@@ -1272,7 +1272,7 @@
         <div class="side-body net-table">
           {#each Object.entries(depth.dns?.ports ?? server?.ports ?? {}) as [portName, portNum] (portName)}
             <div class="kv net-kv">
-              <span>{portName} port</span><b><span>{portNum}</span></b><i class="nu">{depth.dns?.unifi_configured ? "fwd" : ""}</i>
+              <span>{portName} port</span><b><span>{portNum}</span></b><i class="nu">{depth.dns?.unifi_configured ? "fwd" : "local"}</i>
               {#if depth.dns?.unifi_configured}
                 <input
                   type="checkbox"
@@ -1283,15 +1283,13 @@
                   onchange={() => void portFlip(portName)}
                 />
                 <label class="net-state" for="nsPort-{portName}"><span class="ns-stack"><span class="ns-w on">open</span><span class="ns-w off">closed</span></span></label>
-              {:else}
-                <span class="nu">local</span>
               {/if}
             </div>
           {/each}
           {#if depth.dns?.container_ip}
-            <div class="kv net-kv"><span>lan address</span><b>{depth.dns.container_ip}</b><i class="nu">own</i></div>
+            <div class="kv net-kv net-addr"><span>lan address</span><b>{depth.dns.container_ip}</b><i class="nu">own</i></div>
           {/if}
-          <div class="kv net-kv"><span>endpoint</span><b>{endpoint}</b><i class="nu" aria-hidden="true"></i><button class="mini-act res copy-act{copied ? ' did' : ''}" onclick={copyEndpoint}><span class="ns-stack"><span class="ns-w on">copy</span><span class="ns-w off">copied</span></span></button></div>
+          <div class="kv net-kv net-addr"><span>endpoint</span><b>{endpoint}</b><i class="nu" aria-hidden="true"></i><button class="mini-act res copy-act{copied ? ' did' : ''}" onclick={copyEndpoint}><span class="ns-stack"><span class="ns-w on">copy</span><span class="ns-w off">copied</span></span></button></div>
           {#if depth.dns?.cloudflare_configured}
             <div class="dns-sep"></div>
             <div class="kv net-kv"><span>hostname</span><input class="dns-ed" bind:value={dnsName} placeholder="game.example.com" spellcheck="false" aria-label="hostname" onblur={() => void dnsBlur()} /><i class="nu">{dnsDirty ? "unsaved" : "dns"}</i><input type="checkbox" class="ns-r" id="dnsPub" bind:checked={dnsPublished} aria-label="dns published" onchange={() => void dnsFlip()} /><label class="net-state" for="dnsPub"><span class="ns-stack"><span class="ns-w on">unpublish</span><span class="ns-w off">publish</span></span></label></div>

@@ -81,6 +81,9 @@ type Card struct {
 	// Game is the spec's name ("Windrose"); BannerURL its wide artwork.
 	Game      string
 	BannerURL string
+	// Platform is PlatformLinux or PlatformWindows: the mark set before the
+	// server's name. Empty draws none.
+	Platform string
 	// State is one of the State constants.
 	State string
 	// Players and MaxPlayers are shown when PlayersKnown. MaxPlayers 0 means

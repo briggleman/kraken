@@ -219,12 +219,19 @@ func drawCard(c *Card, art image.Image) (*image.RGBA, error) {
 	}
 	drawText(img, chipFace, float64(chipX+22+14+14), float64(top+chipH/2)+8, chipLabel, 22*0.2, look.chipText)
 
+	// The platform mark leads the name, as on the page: 30px tall in Sand
+	// Dim, 16px clear of the first letter.
+	const markH, markGap = 30, 16
+	srvX := float64(left)
+	if w := drawMark(img, c.Platform, left, float64(top+chipH/2)-markH/2, markH, cInk2); w > 0 {
+		srvX += w + markGap
+	}
 	srvFace := fs.face(fs.ui600, 24)
-	srvMax := float64(chipX - left - 40)
+	srvMax := float64(chipX-40) - srvX
 	srv := fit(srvFace, strings.ToUpper(c.ServerName), 24*0.22, srvMax)
 	srvW := measure(srvFace, srv, 24*0.22)
-	drawText(img, srvFace, left, float64(top+chipH/2)+8, srv, 24*0.22, cInk)
-	hair := math.Min(srvW+56, srvMax)
+	drawText(img, srvFace, srvX, float64(top+chipH/2)+8, srv, 24*0.22, cInk)
+	hair := math.Min(srvX-left+srvW+56, float64(chipX-left-40))
 	fillRect(img, left, float64(top+chipH/2)+22, hair, 1.5, withA(cLumen, 0.2))
 
 	// The rail of readings and the footer, laid out from the bottom up.

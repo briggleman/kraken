@@ -514,7 +514,7 @@ A bordered lane between `wan` and `lan` endpoint tags; gold packet dots animate 
 Each server card carries its game's key art as `.srv-art` — an absolute paint layer (zero layout impact) in **abyssal duotone**: `grayscale(1) sepia(0.5) hue-rotate(125deg) saturate(1.6) brightness(0.55)` at 0.5 opacity under a `.srv-shade` legibility gradient. Stopped servers desaturate fully and drop to 0.25.
 
 ### Drill-in overlay (server depth)
-Full-screen fixed overlay opening with a circular clip-path plunge from the click point; SURFACE button and Esc return. The header is the SURFACE button, the server's name and the right-aligned meta row, closed by the build line (see Build Check). Layout: live console (left, streaming mono log with severity colors — and a system voice, `.sys`, for the lines Kraken writes about an install or update itself: Sand Faint body with the `[panel]` / `[kraken]` tag alone in Lumen, so the installer's own output stays the louder voice — sharing its tab strip with settings and the file listing) + side column of press-travel controls (stop/restart, or start when stopped; while an install, update or restore runs the start control is `.ctl-wait`: inert and disabled, in Caution Violet rather than the start's sand, the press travel and hover brightening gone, its label saying what is happening — `updating…`, `installing…`, `restoring…` — the way the agent-update chip says `pushing…` while it works, and like that chip it holds still: a working control does not sweep (The Violet Pulse Rule)), player roster with kick, vitals, the network ledger, backups, schedules, access (see Access Block), and the danger block. Per-server data; a stopped server shows a dark room. The file listing is a mono ledger of `.f-row`s — folders in the light, files in Sand Secondary, size and date right-aligned in Sand Faint — with upload in its footer and a revealed `download · delete` pill cluster per row (see Destructive Control, The Revealed Pill Rule).
+Full-screen fixed overlay opening with a circular clip-path plunge from the click point; SURFACE button and Esc return. The header is the SURFACE button, the server's name and the right-aligned meta row, closed by the build line (see Build Check). Layout: live console (left, streaming mono log with severity colors — and a system voice, `.sys`, for the lines Kraken writes about an install or update itself: Sand Faint body with the `[panel]` / `[kraken]` tag alone in Lumen, so the installer's own output stays the louder voice — sharing its tab strip with settings and the file listing) + side column of press-travel controls (stop/restart, or start when stopped; while an install, update or restore runs the start control is `.ctl-wait`: inert and disabled, in Caution Violet rather than the start's sand, the press travel and hover brightening gone, its label saying what is happening — `updating…`, `installing…`, `restoring…` — the way the agent-update chip says `pushing…` while it works, and like that chip it holds still: a working control does not sweep (The Violet Pulse Rule)), player roster with kick, vitals, the network ledger, backups, schedules, access (see Access Block), share links (see Share Links Block), and the danger block. Per-server data; a stopped server shows a dark room. The file listing is a mono ledger of `.f-row`s — folders in the light, files in Sand Secondary, size and date right-aligned in Sand Faint — with upload in its footer and a revealed `download · delete` pill cluster per row (see Destructive Control, The Revealed Pill Rule).
 
 ### Solid Button (the one lit control)
 The house's only filled control, and the only place the palette inverts: Abyss Floor text on a
@@ -617,7 +617,7 @@ The house's *other* overlay, and deliberately not a member of the Sheet family. 
 
 **The Dim-What-Is-Lit Rule.** The shared veil is `rgba(2,9,14,0.78)`, and what it dims is the *content*, not the ground. A panel at `#0a1e2c` lands near `#040e15` beneath it — roughly halved — and lit controls fall with it. The grounds barely move: the trench a drill-in and every sheet use (`#030d16`) resolves to about `#020a10`, one or two levels per channel. That is not a failure, it is the point. A near-black ground has no light to take, and it does not need to lose any: the separation comes from every lit thing standing on it going quiet at once. Judge a veil by what happens to the panels and the buttons, never by arithmetic on the backdrop colour — and judge it with the surface it will really open over actually open, since a modal checked against the pane has been checked against the wrong ground.
 
-**The One Sighting Rule.** A secret the panel does not store is shown exactly once, and the interface says so in the same breath. Plaintext lands in a `rgba(caution-rgb, 0.45)`-bordered well — Caution Violet, not Crisis Magenta, because losing it costs a rotation, not an outage — with a copy control and a single line naming why this is the only sighting. Closing the dialog clears the reveal rather than remembering it, which is exactly what reopening does in production. Never render a stored-secret field that *looks* like this one; the border is a promise about the value's lifetime.
+**The One Sighting Rule.** A secret the panel does not store is shown exactly once, and the interface says so in the same breath. Plaintext lands in a `rgba(caution-rgb, 0.45)`-bordered well — Caution Violet, not Crisis Magenta, because losing it costs a rotation, not an outage — with a copy control and a single line naming why this is the only sighting. Closing the dialog clears the reveal rather than remembering it, which is exactly what reopening does in production. Never render a stored-secret field that *looks* like this one; the border is a promise about the value's lifetime. The rule has two members. The first is a rotated SFTP password. The second is a **share URL** (see Share Links Block): the panel keeps only a digest of the token, so the link a create returns is on screen once, in the same well with the same copy control, and its line says so — `copy it now — the panel keeps only a digest, so this is the one time the link is on screen.` A URL earns one thing a password does not: on a page the browser gives no clipboard (plain HTTP on a LAN address) the copy control cannot work, so the well selects the link's text and adds a second Caution Violet line telling the operator to copy it by hand before pressing `done`. A reveal that silently failed to copy would spend the one sighting on nothing.
 
 ### Tab Strip
 Radio-driven, no script: caps at 600 with the widest tracking the house spends on a control (0.28em - only the wordmark at 0.34em and section labels at 0.3em go wider) in Sand
@@ -772,7 +772,7 @@ filtering a list.
 
 ### Access Block
 Who reaches this server beside its owner (#146), in the drill-in's side column between the
-schedules block and the danger block. It is built entirely from the Schedule Row's parts and adds
+schedules block and the share links block. It is built entirely from the Schedule Row's parts and adds
 no style of its own: one `.sch-row` per person, the username in mono 300/13px over an 11px Sand
 Faint small — `owner · <role>` for the owner, `<role> · shared by <who> · <date>` for everyone it
 is shared with — and the row's one action at the right edge as a `.mini-act` pill: `transfer` on
@@ -786,6 +786,73 @@ already spends the surface's one solid button (the One Committing Control Rule).
 appears in the drill-in header's meta row as `owner <name>`, last after `ver`, in the same
 label-plus-bold voice as the rest of that row: to someone the server is shared with, that is the
 answer to "whose is this?" without opening anything.
+
+### Share Links Block
+The read-only public cards made for this server (#475), in the drill-in's side column between the
+access block and the danger block, shown to anyone who may change the server's settings. Like the
+Access Block it is built from existing parts and adds no style of its own.
+
+- **Rows.** One `.sch-row.acc-row` per link: the label in mono 300/13px (`untitled link` when it
+  has none) over an 11px Sand Faint small that reads, in order, what the link shows (`status only`,
+  or `status + address + password`; `invite code` in place of `address` for a game joined by code)
+  · its expiry (`no expiry`, `until <date>`, `expired`) · when it was last opened (`opened <when>`,
+  `never opened`) · `made by <who>`. The one action is a `revoke` pill in the delete voice
+  (`.mini-act.del`). An expired link keeps its row and gives up its ink with the Schedule Row's
+  `.paused` (opacity 0.55): it is still there to revoke, and it no longer opens anything.
+- **The create form.** A full-width ghost `new share link` button (`.sch-new`) opens a `.sch-form`
+  in its place: a Form Field for the label (`label — only you see it`), a Toggle Switch per value
+  the spec's join block allows (`show the address and port` or `show the invite code`, then `show
+  the join password`), a Form Field `select` for the expiry (`never — until revoked`, 1, 7, 30
+  days), and ghost `create link` / `cancel` buttons. Switching the password toggle on adds one
+  Caution Violet line (`.sftp-once`) under it: `a chat keeps the card it was shown. revoking the
+  link closes its page, not the messages it was posted in — change the password to take it back.`
+  Violet, not magenta: nothing is broken, but something cannot be undone from here. A spec with no
+  join block shows a Field Help line instead of the toggles, saying a link then shows status and
+  players only.
+- **The new link.** The URL a create returns lands at the top of the block in the One Sighting
+  well (`.sftp-reveal` / `.sftp-pw`), with the copy control, the digest line, the no-clipboard line
+  when it applies, and a ghost `done` that clears it (The One Sighting Rule).
+- **No public address.** A link is built on the panel's public address. Until one is set, a Field
+  Help line stands in for both the button and the form: `a share link needs the panel's public
+  address — set it under sessions & security first.` The rows stay, so links made earlier can
+  still be revoked.
+
+The block closes on a Field Help line saying what a link is: `a link shows this server's card to
+anyone who has it: name, game, status and players, plus what you switch on. it is never used up;
+revoke it to close it.` Every control is a ghost, for the Access Block's reason. The mock draws
+every part in one frame; in the app the well, the form and the no-public-address note are states.
+
+### Public Share Page and Card (surfaces outside the app)
+What a share link opens, and the image a chat service shows under it. Both are drawn by the Panel
+without the SPA — the page from `internal/panel/share/page.html.tmpl` with
+`internal/panel/share/static/share.css`, the 1200×630 card in pure Go by
+`internal/panel/share/card.go` — and both follow their own mock,
+`design/mockups/server-share-card.html`, not the living mock. They are Abyssal surfaces seen by
+people who have never opened the panel: the water column, the server's name as a tracked-caps
+label over a lumen hairline, the game as the headline, a status chip, and an as-of stamp. A
+running server keeps the light; a stopped or starting one loses it (Sand Secondary headline,
+greyed art); an unreachable one takes Caution Violet on its chip, the house's word for a condition
+rather than an outage. The page adds the join panel — one row per value with a copy control, the
+password masked until revealed — and the card adds a rail of readings.
+
+**The platform mark.** The server's operating system is set before its name on both surfaces: Tux
+for Linux, the Windows glyph for `windows-native`. A `linux-wine` server takes Tux, because the
+mark says what the server runs on, not what the game was built for; and Linux is always the
+penguin, never a terminal glyph (PRODUCT.md). The artwork is Font Awesome Free's `linux` and
+`windows` brand icons (CC BY 4.0), kept unmodified with their attribution in
+`internal/panel/share/assets/`. It is filled Sand Secondary — an identifying fact, not a live
+reading, so it never takes the light. On the page it is a 14px inline SVG with an accessible name,
+inline with the text so a wrapped name keeps it on the first line; on the card it is 30px tall,
+16px clear of the name, rasterised from the same path by `internal/panel/share/platform.go`.
+
+**The Second Copy Rule.** These two surfaces carry their own copy of the Abyssal tokens, because
+they are served without `house.css`: the `:root` block of `share.css` and the `c*` palette at the
+top of `card.go`. `extract-design.mjs` does not generate either. A token change in the living mock
+is not finished until both copies have moved with it. `share.css` is held to that by
+`TestShareTokensMatchTheMock`, which fails when a token the page shares with the living mock
+(`--d1`, `--d2`, `--lumen`, `--lumen-rgb`, `--ink`, `--ink-2`, `--ink-3`, `--ink-3-rgb`, `--edge`, `--ui`, `--mono`)
+drifts from it; the page's own names (`--void`, `--ember`, `--teal`, `--violet`, `--lit-ink`) and
+`card.go`'s palette are checked by eye against the same values.
 
 ### Filter Chips
 Tracked-caps chips that filter a list in place, with no script: a visually-hidden radio inside each label, the chip lit via `:has(:checked)` (lumen text, 0.5 lumen border, lumen-soft fill) and focusable via `:has(:focus-visible)`. The list itself hides non-matching rows with `:has()` on its body. A chip filters, it never re-sorts and never paginates — and when a filter empties a group, the group heading and its count go with it rather than being left behind as a heading over nothing.

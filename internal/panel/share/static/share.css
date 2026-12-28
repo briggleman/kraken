@@ -32,7 +32,7 @@
   --edge: rgba(var(--lumen-rgb), 0.16);
   --lit-ink: #1a1206;
   --ui: "Archivo", "Segoe UI", sans-serif;
-  --mono: "Spline Sans Mono", Consolas, monospace;
+  --mono: "Spline Sans Mono", "Consolas", monospace;
   color-scheme: dark;
 }
 
@@ -70,6 +70,10 @@ body {
   border-bottom: 1px solid rgba(var(--lumen-rgb), 0.2);
   overflow-wrap: anywhere;
 }
+/* The platform mark (Font Awesome brands, CC BY 4.0): Tux for Linux, the
+   Windows glyph for windows-native. Inline with the name so a wrapped name
+   keeps it on the first line. */
+.sp-srv svg { width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; fill: var(--ink-2); }
 .sp-game {
   font-weight: 700; font-size: clamp(34px, 11vw, 46px); line-height: 1; letter-spacing: 0.02em;
   text-shadow: 0 2px 24px rgba(2, 9, 14, 0.8); overflow-wrap: anywhere;

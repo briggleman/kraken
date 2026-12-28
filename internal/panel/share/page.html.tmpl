@@ -39,7 +39,9 @@
   {{- end}}
   <div class="sp-body">
     <header class="sp-head">
-      <span class="sp-srv">{{.ServerName}}</span>
+      <span class="sp-srv">
+        {{- if .PlatformPath}}<svg viewBox="0 0 448 512" role="img" aria-label="{{.PlatformLabel}}"><path d="{{.PlatformPath}}"/></svg>{{end -}}
+        {{.ServerName}}</span>
       <h1 class="sp-game">{{.Game}}</h1>
       <div class="sp-status">
         <span class="chip chip-{{.State}}"><i aria-hidden="true"></i>{{.StateLabel}}</span>

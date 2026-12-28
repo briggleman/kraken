@@ -165,7 +165,7 @@ func (s *Server) writeSharePage(w http.ResponseWriter, r *http.Request, status i
 // spec's name and banner, a collapsed state, the last-known player count,
 // and the join values the link's flags and the spec's join block allow.
 func (s *Server) shareCard(ctx context.Context, link *store.ShareLink, sv *store.Server, token string, now time.Time) *share.Card {
-	c := &share.Card{ServerName: sv.Name, AsOf: now}
+	c := &share.Card{ServerName: sv.Name, Platform: sharePlatform(sv.Kind), AsOf: now}
 	public := s.publicURL(ctx)
 	sp, _ := s.store.GetSpec(ctx, sv.SpecID)
 	if sp != nil {
@@ -202,6 +202,19 @@ func (s *Server) shareCard(ctx context.Context, link *store.ShareLink, sv *store
 		}
 	}
 	return c
+}
+
+// sharePlatform is the mark a card carries for a server's platform kind. A
+// linux-wine server runs a Windows game, but the machine is Linux, and the
+// mark says what the server runs on.
+func sharePlatform(k spec.PlatformKind) string {
+	switch k {
+	case spec.LinuxNative, spec.LinuxWine:
+		return share.PlatformLinux
+	case spec.WindowsNative:
+		return share.PlatformWindows
+	}
+	return ""
 }
 
 // shareState collapses a server's lifecycle into the four states a card shows.

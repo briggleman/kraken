@@ -3263,6 +3263,57 @@ FINISH: mock for direction comparison; the chosen direction's production build e
           <p class="cfg-help">a share only lets them see the server — their role decides what they can do on it.</p>
         </div>
       </section>
+      <!-- share links (#475): read-only public cards for this server, the link a chat unfurls.
+           One frame holds every part: the One Sighting well for a link just made (with the
+           line a plain-HTTP page adds when the browser gives it no clipboard), the rows, and
+           the create form open with the password toggle on. In the app the well shows only
+           until "done", the form only after "new share link", and the no-public-address note
+           stands in for both the button and the form. -->
+      <section class="side-block" aria-label="Share links">
+        <h3 class="pane-label">share links</h3>
+        <div class="side-body">
+          <div class="sftp-reveal on">
+            <div class="sftp-pw">
+              <code>https://kraken.example.net/s/7Qm2xKd9RwLp4TzH</code>
+              <button class="mini-act res copy-act" data-copy="https://kraken.example.net/s/7Qm2xKd9RwLp4TzH" aria-label="Copy share link"><span class="ns-stack"><span class="ns-w on">copy</span><span class="ns-w off">copied</span></span></button>
+            </div>
+            <p class="sftp-once">copy it now — the panel keeps only a digest, so this is the one time the link is on screen.</p>
+            <p class="sftp-once" role="status">this browser gave the page no clipboard — the link is selected; copy it with ctrl+c (⌘c) before you press done.</p>
+            <button class="cfg-btn ghost">done</button>
+          </div>
+          <div class="sch-row acc-row">
+            <span class="sch-main"><span>pinned in #general</span><small>status + address + password · no expiry · opened 2h ago · made by ben</small></span>
+            <span class="sch-acts"><button class="mini-act del">revoke</button></span>
+          </div>
+          <div class="sch-row acc-row">
+            <span class="sch-main"><span>untitled link</span><small>status only · until dec 14 · never opened · made by kestrel</small></span>
+            <span class="sch-acts"><button class="mini-act del">revoke</button></span>
+          </div>
+          <div class="sch-row acc-row paused">
+            <span class="sch-main"><span>launch weekend</span><small>status + address · expired · opened nov 30 · made by ben</small></span>
+            <span class="sch-acts"><button class="mini-act del">revoke</button></span>
+          </div>
+          <p class="cfg-help" hidden>a share link needs the panel's public address — set it under sessions &amp; security first.</p>
+          <div class="sch-form">
+            <div class="cfg-row">
+              <span>label — only you see it</span>
+              <input type="text" class="cfg-in" maxlength="60" placeholder="pinned in #general" aria-label="Share link label">
+            </div>
+            <label class="tgl"><input type="checkbox" checked><i></i>show the address and port</label>
+            <label class="tgl"><input type="checkbox" checked><i></i>show the join password</label>
+            <p class="sftp-once">a chat keeps the card it was shown. revoking the link closes its page, not the messages it was posted in — change the password to take it back.</p>
+            <div class="cfg-row">
+              <span>expires</span>
+              <select class="cfg-in" aria-label="Share link expiry"><option selected>never — until revoked</option><option>in 1 day</option><option>in 7 days</option><option>in 30 days</option></select>
+            </div>
+            <div class="sch-btns">
+              <button class="cfg-btn ghost">create link</button>
+              <button class="cfg-btn ghost">cancel</button>
+            </div>
+          </div>
+          <p class="cfg-help">a link shows this server's card to anyone who has it: name, game, status and players, plus what you switch on. it is never used up; revoke it to close it.</p>
+        </div>
+      </section>
       <section class="side-block danger-block" aria-label="Retire server">
         <h3 class="pane-label">danger</h3>
         <div class="side-body">

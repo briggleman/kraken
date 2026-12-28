@@ -40,7 +40,7 @@ func NewPNGCache() *PNGCache { return &PNGCache{items: map[string]pngEntry{}} }
 // already shows the same values, so hashing it would protect nothing.
 func (c *Card) Key() string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "%q|%q|%q|%q|%d|%d|%t|%s", c.ServerName, c.Game, c.BannerURL, c.State,
+	fmt.Fprintf(&b, "%q|%q|%q|%q|%q|%d|%d|%t|%s", c.ServerName, c.Game, c.BannerURL, c.Platform, c.State,
 		c.Players, c.MaxPlayers, c.PlayersKnown, c.AsOf.UTC().Format("2006-01-02T15:04"))
 	for _, j := range c.Join {
 		fmt.Fprintf(&b, "|%s=%q", j.Kind, j.Value)

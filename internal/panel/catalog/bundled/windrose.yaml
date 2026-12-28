@@ -55,9 +55,9 @@ startup:
 # spec leaves the game on its default P2P mode and does not offer the toggle.
 ports:
   - { name: game, protocol: udp, default: 7777, required: true }
-# What a share link shows a player (#475). An InviteCode left blank is the one
-# the server generated, which the Panel does not know, so the link then shows
-# the password only.
+# What a share link shows a player (#475). InviteCode is a required setting
+# (#483): left blank the server would generate a code the Panel never learns,
+# and a share link could not show it.
 join: { method: invite_code, code: InviteCode, password: Password, notes: "Players need the invite code, and the password too when one is set." }
 # Who is online comes from the console lines kraken\player-watch.ps1 prints
 # (see startup): the game itself has no query port and logs joins only to
@@ -84,7 +84,7 @@ settings:
         - { key: ServerName, label: Server name, type: string, default: "Kraken Windrose", help: "Helps players tell servers with similar invite codes apart." }
         - { key: Password, label: Password, type: password, default: "", help: "Blank lets anyone with the invite code join." }
         - { key: MaxPlayerCount, label: Max players, type: int, default: "8", min: 1, max: 10, help: "The game's own default is 8. Plan on 8 GB of memory for 2 players, 12 GB for 4 and 16 GB for 10." }
-        - { key: InviteCode, label: Invite code, type: string, default: "", pattern: "^([0-9A-Za-z]{6,})?$", help: "At least 6 letters or digits, case-sensitive. Blank keeps the code the server generated; it is shown in the console banner and in R5/ServerDescription.json." }
+        - { key: InviteCode, label: Invite code, type: string, default: "", required: true, pattern: "^([0-9A-Za-z]{6,})?$", help: "The code players type to join, and what a share link shows. At least 6 letters or digits, case-sensitive. The server does not start without one. To keep a code the server generated earlier, copy it from the console banner or R5/ServerDescription.json." }
         - { key: UserSelectedRegion, label: Connection region, type: enum, options: [Auto, EU, SEA, CIS], default: Auto, help: "Region of the connection service. EU covers Europe and North America; Auto picks the lowest latency." }
         - { key: AutoLoadLatestBackupIfHasBroken, label: Recover broken saves, type: bool, default: "true", help: "If a save fails to load, start from the newest working autosave instead." }
     - id: world
@@ -230,7 +230,8 @@ config_files:
       Set-Field $p 'MaxPlayerCount' ([int]$k.MaxPlayerCount)
       Set-Field $p 'UserSelectedRegion' ([string]$k.UserSelectedRegion)
       Set-Field $p 'AutoLoadLatestBackupIfHasBroken' ([bool]$k.AutoLoadLatestBackupIfHasBroken)
-      # Blank keeps the code (or world) the server picked for itself.
+      # Blank keeps the world the server picked for itself. InviteCode is a
+      # required setting, so it is blank only on a hand-edited file.
       if ([string]$k.InviteCode -ne '') { Set-Field $p 'InviteCode' ([string]$k.InviteCode) }
       if ([string]$k.WorldIslandId -ne '') { Set-Field $p 'WorldIslandId' ([string]$k.WorldIslandId) }
       [IO.File]::WriteAllText($sdPath, ($sd | ConvertTo-Json -Depth 10), $utf8)

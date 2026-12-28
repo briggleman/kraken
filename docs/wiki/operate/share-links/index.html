@@ -244,9 +244,11 @@ allocated game port. A private, loopback or link-local address, or a bare
 machine name, is never shown; if that is all the node has, the link shows no
 address rather than your LAN.</li>
 <li><strong>By invite code</strong> (Windrose): the value of the setting the spec names. A
-Windrose server whose invite code is left blank uses a code it generated
-itself, which the Panel does not know, so its link shows the password only.
-Set the code in the server&#39;s settings to share it.</li>
+Windrose server&#39;s invite code is a required setting, so the Panel always
+holds the code a link shows. A server created before the code was required
+shows the password only until a code is set, and does not start again without
+one. To keep the code it generated, copy it from the console banner into the
+server&#39;s settings.</li>
 <li><strong>The join password</strong> is the setting or variable the spec names as the one a
 player types. A spec cannot name an admin or RCON password there; the
 validator refuses it. For Enshrouded it is the <strong>Friend</strong> group&#39;s password.</li>

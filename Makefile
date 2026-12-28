@@ -32,7 +32,7 @@ LDFLAGS := -s -w \
 
 .DEFAULT_GOAL := build
 .PHONY: help build build-web build-go proto embed-agents wiki wiki-check \
-        test test-race test-web fmt vet staticcheck lint check \
+        test test-race test-web smoke-docker fmt vet staticcheck lint check \
         db-up db-down db-reset \
         dev-panel dev-agent dev-web seed \
         image-panel image-agent images \
@@ -87,6 +87,12 @@ test:
 
 test-race:
 	go test -race ./...
+
+# Follows whichever container mode the daemon is in, so run it once per mode.
+# Not part of `check`: it needs a daemon, pulls an image and prunes dangling ones.
+## Live smoke test of the Agent's Docker runtime against the local Docker daemon.
+smoke-docker:
+	go test -tags dockerlive -run TestLiveDockerSmoke -count=1 -v ./internal/agent/
 
 ## Web unit tests (vitest, store/logic level).
 test-web:

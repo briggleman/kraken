@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.72.0](https://github.com/briggleman/kraken/compare/v0.71.3...v0.72.0) (2026-12-28)
+
+
+### Features
+
+* **share:** add a platform mark to share pages and cards, and document the share surfaces ([#498](https://github.com/briggleman/kraken/issues/498)) ([30d8c84](https://github.com/briggleman/kraken/commit/30d8c8408a0b5603da763455cefbf71e394a5d76))
+* **specs:** require a Windrose invite code so share links can show it ([#497](https://github.com/briggleman/kraken/issues/497)) ([aec3b6e](https://github.com/briggleman/kraken/commit/aec3b6e7c5d2a4937c65e51c01487c688520f51b))
+
+
+### Bug Fixes
+
+* **web:** stop the drill-in side column scrolling sideways at mid widths ([#501](https://github.com/briggleman/kraken/issues/501)) ([0f1a4d0](https://github.com/briggleman/kraken/commit/0f1a4d0bb69337bae310ffc6674c4980fad08270))
+
 ## [0.71.3](https://github.com/briggleman/kraken/compare/v0.71.2...v0.71.3) (2026-12-18)
 
 

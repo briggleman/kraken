@@ -662,8 +662,8 @@ Rows of records — the audit log, the user list — are one grid, not a stack o
 
 ### Net Table (state ledger)
 A run of Label-Value Rows grown into one shared grid — the drill-in’s network block. The
-container declares four tracks once (`1fr auto minmax(2.4em, auto) minmax(56px, max-content)`)
-and every row is `display: contents`, so the numerals hold a real column, unit suffixes (`udp`,
+container declares four tracks once (`1fr minmax(0, auto) minmax(2.4em, auto) minmax(56px,
+max-content)`) and every row is `display: contents`, so the numerals hold a real column, unit suffixes (`udp`,
 `local`) hang in a mono 0.82em Sand Faint track of their own, and each tail control — state
 pill, copy button, publish flip — stretches to fill the same fourth track and stays matched
 if a label’s wording changes. Port state is a real control with no script: a visually-hidden
@@ -672,15 +672,32 @@ hairline (`.dns-sep`), the DNS rows carry inline-editable values (see Form Field
 inputs that keep a clickable floor width when empty) with the record kind (`dns`, `srv`) in the
 unit track and the publish flip in the tail.
 
-**The Both-Faces Rule.** A flip control names both of its states in the DOM and stacks them in
-one grid cell (`grid-area: 1 / 1`), showing only the live face, so toggling can never resize
-the control or reflow its row. Checked wears Status Gold (text plus a 0.4 border), unchecked
-wears Caution Violet at 0.45 — the closed-port reading the One Light Rule assigns. The stack
-is reused wherever a word must swap in place: the endpoint’s copy button flips
-`copy`/`copied` (going Status Gold once done) and the DNS publish control wears
-`unpublish`/`publish`. The tracked caps leave a trailing 0.18em inside each word’s text box;
-every face cancels it with `margin-right: -0.18em` so the glyphs sit on the pill’s true
-optical centre.
+**The Ledger Yields Rule.** A ledger fits its column; the column never grows to fit a ledger.
+The drill-in's side column is one `minmax(0, 1fr)` track, and so is every block body
+(`.side-body`) and every backup row group (`.bk`): an implicit `auto` track takes the widest
+child's min-content, and that is how one wide ledger used to push every block in the column past
+its edge (#499). The column is also a size container (`container: side / inline-size`), so a
+block can ask how much room it really has. The net table uses that in three steps:
+
+- The value track is `minmax(0, auto)`; the label track keeps its min-content floor, so a label
+  is never the thing squeezed out.
+- A value with no unit and a tail control — the endpoint — spans the value and unit tracks, and
+  an empty unit (`.nu:empty`) takes no cell at all.
+- When the column is too narrow for label, value, unit and control on one line, the row stacks
+  instead of breaking an address mid-number: the label takes a line of its own and the value
+  drops beneath it across the label and value tracks, pulled 6px closer than the row gap. Unit
+  and tail control stay in their own tracks, so they still line up with the port rows above. The
+  address rows (`.net-addr`: lan address, endpoint) stack below 400px; the DNS rows, whose values
+  are hostnames, below 500px.
+
+Wrapping (`overflow-wrap: anywhere` on the value) is the last resort for a value wider than even
+the stacked line, such as an IPv6 endpoint. The inline-editable DNS value is capped at its track
+and scrolls its text like any input.
+
+The backup ledger yields the same way without a query: `.backup-row` wraps, the archive's name
+keeps a 15ch floor (`.bk-sum` at `flex: 1 1 15ch`), and when the column cannot give it that
+beside the state word and the row actions, the actions drop to a line of their own against the
+right edge (`margin-left: auto`).
 
 ### Backup Ledger
 The drill-in’s backups block, sitting above the schedules block it shares its voice with.

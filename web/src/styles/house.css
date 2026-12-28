@@ -366,9 +366,12 @@
   }
   .cfg-btn.solid:hover { filter: brightness(1.1); }
   /* network mappings: one shared grid across all rows so the numerals hold a real
-     column and unit suffixes hang in a track of their own */
+     column and unit suffixes hang in a track of their own. the value track may shrink
+     below its content (minmax(0, auto)): the side column is as narrow as 320px, and a
+     ledger that insisted on its widest value used to push every block past the column's
+     edge. the label track keeps its min-content floor, so a label is never squeezed out. */
   .side-body.net-table {
-    grid-template-columns: 1fr auto minmax(2.4em, auto) minmax(56px, max-content);
+    grid-template-columns: 1fr minmax(0, auto) minmax(2.4em, auto) minmax(56px, max-content);
     align-items: center;
     padding: 14px 16px;
     row-gap: 10px;
@@ -376,7 +379,29 @@
   }
   .net-table .net-kv { display: contents; }
   .net-table .net-kv > span:first-child { grid-column: 1; }
-  .net-table .net-kv > b { grid-column: 2; justify-self: end; text-align: right; }
+  .net-table .net-kv > b { grid-column: 2; justify-self: end; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+  /* a value with no unit and a tail control (the endpoint) takes the unit track too: an
+     address is the widest thing in the ledger and the empty unit beside it was 2.4em of
+     nothing. an empty unit takes no cell at all, so it cannot hold the track open or push
+     what follows it onto a row of its own. */
+  .net-table .net-kv > b:has(+ .nu:empty + .mini-act) { grid-column: 2 / 4; }
+  .net-table .nu:empty { display: none; }
+  /* a narrow column cannot hold label, address, unit and control on one line. rather than
+     break an address mid-number, the row's label takes a line of its own and the value
+     drops beneath it across the label and value tracks; unit and tail control stay in
+     their own tracks, so they still line up with the port rows above. the address rows
+     stack below 400px; the dns rows, whose values are hostnames, below 500px. */
+  @container side (max-width: 499px) {
+    .net-table .net-kv:has(> .dns-ed) > span:first-child { grid-column: 1 / -1; }
+    .net-table .net-kv:has(> .dns-ed) > .dns-ed { grid-column: 1 / 3; }
+    .net-table .net-kv:has(> .dns-ed) > :not(span:first-child) { margin-top: -6px; }
+  }
+  @container side (max-width: 399px) {
+    .net-table .net-addr > span:first-child { grid-column: 1 / -1; }
+    .net-table .net-addr > b { grid-column: 1 / 3; }
+    .net-table .net-addr > b:has(+ .nu:empty + .mini-act) { grid-column: 1 / 4; }
+    .net-table .net-addr > :not(span:first-child) { margin-top: -6px; }
+  }
   .net-table .nu {
     grid-column: 3; justify-self: start;
     font-family: var(--mono); font-style: normal; font-weight: 300;
@@ -422,7 +447,7 @@
      open/closed, and wears the same readings: published is ok-gold, unpublished is the
      caution band. */
   .dns-sep { grid-column: 1 / -1; border-top: 1px solid var(--edge); margin: 2px 0; }
-  .net-table .net-kv > .dns-ed { grid-column: 2; justify-self: end; }
+  .net-table .net-kv > .dns-ed { grid-column: 2; justify-self: end; max-width: min(30ch, calc(100% + 8px)); }
   .dns-ed {
     cursor: text; border-radius: 2px; padding: 1px 4px; margin: -1px -4px;
     transition: background 0.15s, box-shadow 0.15s;
@@ -491,9 +516,12 @@
     font-family: var(--mono); font-weight: 300; font-size: 12px; color: var(--ink-3);
   }
   .files-foot .cfg-btn { margin-left: auto; }
-  .depth-side { display: grid; gap: clamp(12px, 1.4vh, 20px); align-content: start; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: rgba(var(--lumen-rgb), 0.35) transparent; }
+  /* one track that may not grow past the column: without it the implicit auto track took
+     the widest block's min-content and every block overflowed with it. the column is a
+     size container so a block can ask how much room it really has (the net table does) */
+  .depth-side { container: side / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(12px, 1.4vh, 20px); align-content: start; overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: rgba(var(--lumen-rgb), 0.35) transparent; }
   .side-block { border: 1px solid var(--edge); border-radius: 6px; background: linear-gradient(180deg, rgba(10,30,44,0.6), rgba(7,21,33,0.8)); }
-  .side-body { padding: 14px 16px; display: grid; gap: 10px; }
+  .side-body { padding: 14px 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .controls-row { display: flex; gap: 12px; }
   .ctl {
     flex: 1; padding: 14px 10px;
@@ -672,7 +700,10 @@
   .kick:hover { color: var(--d0); background: var(--crisis); border-color: var(--crisis); font-weight: 600; }
   .kv { display: flex; justify-content: space-between; gap: 16px; font-size: clamp(12px, 0.8vw, 14px); letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
   .kv b { font-family: var(--mono); font-weight: 500; color: var(--ink); letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
-  .backup-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-family: var(--mono); font-weight: 300; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  /* the row wraps rather than squeeze: an archive's name keeps a 15ch floor (.bk-sum), and
+     when the column cannot give it that beside the state word and the row actions, the
+     actions drop to a line of their own, still against the right edge */
+  .backup-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; font-family: var(--mono); font-weight: 300; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
   .backup-row .good { color: var(--ok); }
   /* ---- backup ledger (#126): one archive per row, its mirror state SPOKEN, and a
      detail line under a disclosure. The word at the right edge is the state of the
@@ -683,8 +714,8 @@
      wearing the live dot the house spends on work in progress; `mirror failed`
      Caution — the save exists here, the off-node copy does not, so something IS
      prevented; `failed` Crisis — the world was not saved. ---- */
-  .bk { display: grid; gap: 6px; }
-  .bk-sum { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .bk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .bk-sum { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 15ch; }
   .bk-sum > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bk-more {
     flex: 0 0 auto; width: 18px; height: 18px; display: grid; place-items: center; padding: 0;
@@ -745,7 +776,7 @@
   .bk-big:active { transform: translateY(2px); }
   .bk-big:disabled { filter: grayscale(0.5) brightness(0.7); cursor: default; }
   .bk-live {
-    display: grid; grid-template-columns: 1fr auto; gap: 6px 12px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px;
     font-family: var(--mono); font-weight: 300; font-size: 13px;
     color: var(--ink); font-variant-numeric: tabular-nums;
   }
@@ -776,7 +807,7 @@
     box-shadow: 0 0 10px rgba(var(--lumen-rgb), 0.5);
     transition: transform 0.3s linear;
   }
-  .bk-acts { display: flex; align-items: center; gap: 6px; }
+  .bk-acts { display: flex; align-items: center; gap: 6px; margin-left: auto; }
   .mini-act {
     font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
     color: var(--ink-3); padding: 3px 9px;
